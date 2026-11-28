@@ -15,8 +15,8 @@ require_once dirname(__DIR__, 2) . '/core/ModuleBase.php';
  */
 class RafimdaThemeModule extends ModuleBase
 {
-	public const VERSION = '0.2.0';
-	public const KEYS = ['hero' => 'RAFIMDA_THEME_HERO', 'title' => 'RAFIMDA_THEME_TITLE', 'subtitle' => 'RAFIMDA_THEME_SUBTITLE', 'footer' => 'RAFIMDA_THEME_FOOTER_LINKS', 'sections' => 'RAFIMDA_THEME_SECTIONS', 'banners' => 'RAFIMDA_THEME_BANNERS', 'hero_image' => 'RAFIMDA_THEME_HERO_IMAGE', 'slides' => 'RAFIMDA_THEME_SLIDES', 'slide_seconds' => 'RAFIMDA_THEME_SLIDE_SECONDS'];
+	public const VERSION = '0.3.0';
+	public const KEYS = ['hero' => 'RAFIMDA_THEME_HERO', 'title' => 'RAFIMDA_THEME_TITLE', 'subtitle' => 'RAFIMDA_THEME_SUBTITLE', 'footer' => 'RAFIMDA_THEME_FOOTER_LINKS', 'sections' => 'RAFIMDA_THEME_SECTIONS', 'banners' => 'RAFIMDA_THEME_BANNERS', 'hero_image' => 'RAFIMDA_THEME_HERO_IMAGE', 'slides' => 'RAFIMDA_THEME_SLIDES', 'slide_seconds' => 'RAFIMDA_THEME_SLIDE_SECONDS', 'kicker' => 'RAFIMDA_THEME_KICKER', 'commission' => 'RAFIMDA_THEME_COMMISSION', 'admin_skin' => 'RAFIMDA_THEME_ADMIN_SKIN', 'stores' => 'RAFIMDA_THEME_STORES'];
 
 	/** Hero'ya ilk slayt dışında eklenebilecek en fazla slayt sayısı (toplam 5). */
 	public const EXTRA_SLIDES = 4;
@@ -35,9 +35,10 @@ class RafimdaThemeModule extends ModuleBase
 		'footer' => 'Rafımda alt bilgi: satıcı/bayi bağlantıları',
 		'mobile_menu' => 'Mobil menü: satıcı/bayi bağlantıları',
 		'auth_register' => 'Kayıt sayfası: satıcı/bayi olma bağlantıları',
+		'admin_header' => 'Yönetim paneli: Rafımda lacivert/turuncu görünümü (yalnızca stil dosyası ekler)',
 	];
 
-	public array $defaultDisplayHooks = ['home_slider', 'home_bottom', 'footer', 'mobile_menu', 'auth_register'];
+	public array $defaultDisplayHooks = ['home_slider', 'home_bottom', 'footer', 'mobile_menu', 'auth_register', 'admin_header'];
 
 	public array $frontStylesheets = ['rafimda-theme.css'];
 
@@ -56,6 +57,43 @@ class RafimdaThemeModule extends ModuleBase
 	public function boot(): void
 	{
 		$this->registerAdminMenuLink('Rafımda Tema', 'system', 43);
+
+		if (defined('IN_ADMIN')) {
+			$this->ensureAdminHook();
+		}
+	}
+
+	/**
+	 * Modül önceden kurulu olduğu için yeni eklenen admin_header kancası veritabanında atanmamış olabilir.
+	 * Mevcut kanca atamalarını KORUYARAK yalnızca admin_header'ı ekler (export-excel modülündeki desen). Hata olursa sessizce geçer.
+	 */
+	private function ensureAdminHook(): void
+	{
+		try {
+			if (!class_exists('Module') || !Module::isEnabled($this->name) || !method_exists('Module', 'getAssignedDisplayHooks')) {
+				return;
+			}
+
+			$assigned = Module::getAssignedDisplayHooks($this->name);
+
+			if (is_array($assigned) && !in_array('admin_header', $assigned, true)) {
+				Module::setDisplayHooks($this->name, array_values(array_unique(array_merge($assigned, ['admin_header']))));
+			}
+		} catch (\Throwable $e) {
+			error_log('rafimda-theme admin hook: ' . $e->getMessage());
+		}
+	}
+
+	/** Yönetim paneli görünümü: yalnızca CSS bağlantısı döner; panel işleyişine dokunmaz. Ayardan kapatılabilir. */
+	public function renderAdminDisplayHook(string $hook, array $context = []): ?string
+	{
+		if ($hook !== 'admin_header' || self::setting('admin_skin', '1') !== '1') {
+			return null;
+		}
+
+		$url = htmlspecialchars($this->getAssetUrl('css/rafimda-admin.css'), ENT_QUOTES, 'UTF-8');
+
+		return '<link rel="stylesheet" href="' . $url . '">';
 	}
 
 	public static function setting(string $key, string $default = ''): string
@@ -89,6 +127,8 @@ class RafimdaThemeModule extends ModuleBase
 	{
 		global $domain;
 		$base = rtrim((string) ($domain ?? ''), '/') . '/';
+		$title = self::setting('title', 'Aradığınız Her Şey, Rafımda!');
+		$split = self::splitTitle($title);
 
 		return [
 			'rtBase' => $base,
@@ -98,11 +138,87 @@ class RafimdaThemeModule extends ModuleBase
 			'rtRegisterUrl' => $base . 'satici-kayit',
 			'rtDealerLoginUrl' => $base . 'bayi-giris',
 			'rtDealerApplyUrl' => $base . 'bayi-basvuru',
-			'rtTitle' => self::setting('title', 'Aradığınız Her Şey, Rafımda!'),
-			'rtSubtitle' => self::setting('subtitle', 'Binlerce satıcıdan güvenle alışveriş yapın; kendi mağazanızı açın.'),
+			'rtTitle' => $title,
+			'rtTitleA' => $split[0],
+			'rtTitleB' => $split[1],
+			'rtKicker' => self::setting('kicker', 'ALIŞVERİŞİN YENİ ADRESİ'),
+			'rtCommission' => self::commission(),
+			'rtSubtitle' => self::setting('subtitle', 'Onaylı satıcıların ürünleri tek rafta. Güvenli ödeme, hızlı kargo ve kolay iade ile alışverişin keyfini çıkarın.'),
 			'rtSlides' => self::slides($base),
 			'rtSlideSeconds' => self::slideSeconds(),
 		];
+	}
+
+	/** Başlığı son virgülden iki satıra böler: "Aradığınız Her Şey," + "Rafımda!" (ikinci satır turuncu). @return array{0:string,1:string} */
+	public static function splitTitle(string $title): array
+	{
+		$pos = mb_strrpos($title, ',');
+
+		if ($pos === false || $pos >= mb_strlen($title) - 1) {
+			return [$title, ''];
+		}
+
+		return [trim(mb_substr($title, 0, $pos + 1)), trim(mb_substr($title, $pos + 1))];
+	}
+
+	/** Tanıtımda gösterilen komisyon oranı (yalnızca metin; hesaplamayı değiştirmez). 0–50, varsayılan 7. */
+	public static function commission(): string
+	{
+		$v = str_replace(',', '.', self::setting('commission', '7'));
+		$n = is_numeric($v) ? (float) $v : 7.0;
+		$n = max(0, min(50, $n));
+
+		return rtrim(rtrim(number_format($n, 2, ',', ''), '0'), ',');
+	}
+
+	/**
+	 * Öne çıkan mağazalar: yalnızca aktif ve yayında ürünü olan gerçek satıcılar (en çok ürünü olan 4). Satıcı modülü kapalıysa boş.
+	 *
+	 * @return list<array<string,string>>
+	 */
+	public static function featuredStores(int $limit = 4): array
+	{
+		if (!self::vendorEnabled() || self::setting('stores', '1') !== '1' || !class_exists('RvStorefront') || !class_exists('DB')) {
+			return [];
+		}
+
+		try {
+			$rows = DB::execute(
+				"SELECT v.id_vendor, v.store_name, v.store_slug, v.city, COUNT(p.id_product) AS pc
+				FROM rafimda_vendors v
+				INNER JOIN rafimda_vendor_products vp ON vp.id_vendor = v.id_vendor
+				INNER JOIN products p ON p.id_product = vp.id_product AND p.active = 1
+				WHERE v.status = 'active'
+				GROUP BY v.id_vendor, v.store_name, v.store_slug, v.city
+				ORDER BY pc DESC, v.id_vendor ASC LIMIT " . max(1, min(8, $limit))
+			) ?: [];
+			$out = [];
+
+			foreach ($rows as $r) {
+				$id = (int) $r['id_vendor'];
+				$prof = RvStorefront::profile($id);
+				$rate = RvStorefront::rating($id);
+				$name = (string) $r['store_name'];
+				$words = preg_split('/\s+/u', trim($name)) ?: [];
+				$ini = mb_strtoupper(mb_substr((string) ($words[0] ?? ''), 0, 1) . mb_substr((string) ($words[1] ?? ''), 0, 1));
+				$out[] = [
+					'name' => $name,
+					'url' => RvStorefront::url($r),
+					'city' => (string) $r['city'],
+					'products' => (string) (int) $r['pc'],
+					'logo' => (string) ($prof['logo_url'] ?? ''),
+					'cover' => (string) ($prof['cover_url'] ?? ''),
+					'initials' => $ini !== '' ? $ini : 'R',
+					'score' => !empty($rate['count']) ? str_replace('.', ',', (string) $rate['avg']) : '',
+				];
+			}
+
+			return $out;
+		} catch (\Throwable $e) {
+			error_log('rafimda-theme stores: ' . $e->getMessage());
+
+			return [];
+		}
 	}
 
 	/** Otomatik geçiş süresi (sn): 3–15, varsayılan 6. */
@@ -310,10 +426,15 @@ class RafimdaThemeModule extends ModuleBase
 			$data = self::homeData();
 			$vars['rtSections'] = $data['sections'];
 			$vars['rtBanners'] = self::banners();
+			$vars['rtStores'] = self::featuredStores();
 			$vars['rtShowPromo'] = self::setting('footer', '1') === '1';
 			$html = trim($this->renderFrontTemplate('home_bottom', $vars));
 
 			return $html !== '' ? $html : null;
+		}
+
+		if ($hook === 'admin_header') {
+			return null; // yalnızca yönetim panelinde (renderAdminDisplayHook)
 		}
 
 		// footer / mobile_menu / auth_register: yalnızca etkin modüllerin bağlantıları (ölü bağlantı üretilmez)
@@ -358,6 +479,7 @@ class RafimdaThemeModule extends ModuleBase
 
 		$smarty->assign(['pageTitle' => $this->title, 'rtFlash' => $flash, 'rtToken' => $adminToken, 'rtMods' => $mods, 'rtBannerSlots' => $banners, 'rtSet' => [
 			'hero_image' => self::setting('hero_image', ''), 'hero' => self::setting('hero', '1'), 'footer' => self::setting('footer', '1'), 'sections' => self::setting('sections', '1'), 'title' => self::setting('title', ''), 'subtitle' => self::setting('subtitle', ''), 'slide_seconds' => (string) self::slideSeconds(),
+			'kicker' => self::setting('kicker', ''), 'commission' => self::commission(), 'admin_skin' => self::setting('admin_skin', '1'), 'stores' => self::setting('stores', '1'),
 		], 'rtSlideSlots' => self::slideSlots()]);
 	}
 
@@ -381,6 +503,14 @@ class RafimdaThemeModule extends ModuleBase
 		Settings::set(self::KEYS['hero'], !empty($in['hero']) ? '1' : '0');
 		Settings::set(self::KEYS['footer'], !empty($in['footer']) ? '1' : '0');
 		Settings::set(self::KEYS['sections'], !empty($in['sections']) ? '1' : '0');
+		Settings::set(self::KEYS['admin_skin'], !empty($in['admin_skin']) ? '1' : '0');
+		Settings::set(self::KEYS['stores'], !empty($in['stores']) ? '1' : '0');
+		Settings::set(self::KEYS['kicker'], mb_substr(trim(strip_tags((string) ($in['kicker'] ?? ''))), 0, 40));
+
+		if (isset($in['commission'])) {
+			$c = str_replace(',', '.', trim((string) $in['commission']));
+			Settings::set(self::KEYS['commission'], is_numeric($c) ? (string) max(0, min(50, (float) $c)) : '7');
+		}
 		Settings::set(self::KEYS['title'], mb_substr(trim(strip_tags((string) ($in['title'] ?? ''))), 0, 120));
 		Settings::set(self::KEYS['hero_image'], self::cleanBanner(['image' => (string) ($in['hero_image'] ?? '')])['image']);
 		Settings::set(self::KEYS['subtitle'], mb_substr(trim(strip_tags((string) ($in['subtitle'] ?? ''))), 0, 220));

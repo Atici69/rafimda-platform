@@ -15,7 +15,7 @@ t(class_exists('RafimdaThemeModule'), 'sınıf adı kurala uyuyor');
 $m = new RafimdaThemeModule();
 t($m instanceof ModuleBase && $m->name === $name, 'ModuleBase türevi, name = klasör adı');
 t($m->install() === true && $m->uninstall() === true && !file_exists(dirname(__DIR__) . '/install.sql'), 'tablo/migration yok (kurulum canlı DB şeması değiştirmez)');
-$themeHooks = ['main_menu','mobile_menu','footer','footer_menu','home','home_slider','home_bottom','head.top','auth_login','auth_register','cart'];
+$themeHooks = ['main_menu','mobile_menu','footer','footer_menu','home','home_slider','home_bottom','head.top','auth_login','auth_register','cart','admin_header'];
 foreach (array_keys($m->displayHooks) as $h) { t(in_array($h, $themeHooks, true), "kanca theme4 tarafından çizilen listede: $h"); }
 t($m->defaultDisplayHooks === array_keys($m->displayHooks), 'tüm kancalar varsayılan bağlı');
 foreach ($m->frontStylesheets as $css) { t(is_file(dirname(__DIR__) . '/assets/css/' . $css), "CSS var: $css"); }

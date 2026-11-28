@@ -16,7 +16,7 @@ foreach (['RvMigrator', 'RvPerm', 'RvAudit', 'RvVendor', 'RvContext', 'RvProduct
  */
 class RafimdaVendorModule extends ModuleBase
 {
-	public const VERSION = '0.3.0';
+	public const VERSION = '0.3.1';
 
 	public string $name = 'rafimda-vendor';
 	public string $title = 'Rafımda Satıcı Sistemi';

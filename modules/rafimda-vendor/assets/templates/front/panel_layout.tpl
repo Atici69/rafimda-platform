@@ -1,15 +1,18 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>{$rvTitle} · Rafımda Satıcı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{$rvCss}"></head>
 <body class="rv"><div class="rv-shell">
 <aside class="rv-side" id="rv-side">
-	<div class="rv-brand">Rafımda <span>Satıcı</span><small>{$vendor.store_name}</small></div>
+	<div class="rv-brand"><span class="rv-brand__logo">Raf<em>ımda</em></span><span class="rv-brand__tag">SATICI PANELİ</span></div>
+	<div class="rv-storebox"><span class="rv-storebox__ini" aria-hidden="true">{$vendor.store_name|truncate:2:''|upper}</span><span class="rv-storebox__txt"><b>{$vendor.store_name}</b><small><i class="rv-dot" aria-hidden="true"></i>{$roleLabel}</small></span></div>
 	<ul class="rv-nav">
 	{foreach $menu as $m}
 		<li><a href="{$m.url}" class="{if $m.key == $section}is-active{/if}"><span class="ico">{$m.icon}</span>{$m.label}{if !$m.ready}<span class="soon">yakında</span>{/if}</a></li>
 	{/foreach}
 	</ul>
+	<div class="rv-sidepromo">{if $vendor.commission_rate|default:0 > 0}<b>Komisyonun: %{$vendor.commission_rate|string_format:"%.2f"|replace:'.00':''|replace:'.':','}</b>{else}<b>Rafımda Satıcı</b>{/if}<span>Aidat, paket veya mağaza açma ücreti yok. Yalnızca tamamlanan satışlardan.</span></div>
 </aside>
 <div class="rv-scrim"></div>
 <div class="rv-main">

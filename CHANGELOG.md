@@ -12,6 +12,13 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 3.0.0 sonrası geliştirmeler **3.0.2** altında toplandı.
 
 ---
+## [Yayınlanmadı] — Rafımda yeni tasarım (2026-11-29)
+
+- **rafimda-theme 0.3.0:** Ana sayfa tasarım tuvalindeki "Ana Sayfa" ekranına göre yenilendi: raf çizimli lacivert hero, "%7 komisyon" ve "Satıcı Paneli" yan kartları, güven şeridi, kart tipi kategoriler, yeni ürün kartları, **Öne Çıkan Mağazalar** (yalnızca yayında ürünü olan aktif satıcılar), "Rafında Yoksa, Rafımda Var!" satıcı bandı. theme4 üst/alt bilgisi marka renklerine boyandı (yalnızca CSS).
+- **rafimda-theme:** Yönetim paneli için lacivert/turuncu görünüm (`rafimda-admin.css`, `admin_header` kancasıyla yüklenir; Sistem > Rafımda Tema'dan kapatılabilir). Yeni ayarlar: hero üst etiketi, tanıtım komisyon oranı (yalnızca metin), mağazalar bölümü, admin görünümü.
+- **rafimda-vendor 0.3.1:** Mağaza sayfası (kapak, logo, Onaylı Satıcı rozeti, puan/takipçi/ürün sayısı, sekmeler, ürün kartları), satıcı paneli (yan menü, mağaza kutusu, komisyon kartı, kartlar) ve "Satıcı Ol" başvuru sayfası (tanıtım sütunu, örnek kazanç hesabı) yeni tasarıma geçirildi. İş mantığı, formlar ve veritabanı değişmedi.
+
+---
 ## [3.0.3] — 2026-11-25
 
 ### Güncelleme sistemi (hata düzeltmesi)

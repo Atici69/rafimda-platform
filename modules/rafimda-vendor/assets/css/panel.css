@@ -90,3 +90,59 @@ a.rv-stat{display:block;text-decoration:none;color:inherit}a.rv-stat:hover{borde
 .rv .rv-cats{display:flex;flex-wrap:wrap;align-items:flex-start}.rv .rv-cats legend{width:100%}
 .rv label.rv-chip:has(input:checked){border-color:var(--rv-orange,#f97316);background:#fff4ea}
 .rv input[type=file]{padding:7px}
+
+/* ===== Rafımda Satıcı Paneli v2 — tasarım tuvalindeki "Satıcı Paneli" ekranı ===== */
+:root{--rv-navy:#0b1f4b;--rv-navy-2:#13295e;--rv-orange:#ff7a1a;--rv-orange-d:#e8650a;--rv-orange-t:#c2410c;--rv-bg:#f4f6fa;--rv-text:#0b1f4b;--rv-muted:#5b6478;--rv-line:#e3e8f2;--rv-r:18px}
+body.rv{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.rv-side{width:272px;flex:0 0 272px;padding:24px 16px;gap:20px}
+.rv-brand{padding:0 8px;border:0;display:flex;flex-direction:column;gap:4px}
+.rv-brand .rv-brand__logo{font-size:26px;font-weight:800;letter-spacing:-.5px;color:#fff}.rv-brand__logo em{font-style:normal;color:#ff8a33}
+.rv-brand .rv-brand__tag{font-size:12px;font-weight:700;color:#ffb273;letter-spacing:1px}
+.rv-storebox{background:var(--rv-navy-2);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.rv-storebox__ini{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--rv-navy);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rv-storebox__txt{min-width:0;display:flex;flex-direction:column}.rv-storebox__txt b{color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-storebox__txt small{font-size:12px;color:#c9d3ea;display:flex;align-items:center;gap:5px}.rv-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}
+.rv-nav{margin:0;display:flex;flex-direction:column;gap:2px}
+.rv-nav a{border-left:0;border-radius:10px;padding:11px 12px;font-size:14px;font-weight:600;color:#c9d3ea}
+.rv-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.rv-nav a.is-active{background:var(--rv-orange);color:var(--rv-navy);border-left:0}
+.rv-nav a.is-active .soon{background:rgba(11,31,75,.15)}
+.rv-sidepromo{margin-top:auto;background:var(--rv-orange);color:var(--rv-navy);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.rv-sidepromo b{font-size:15px;font-weight:800}.rv-sidepromo span{font-size:13px;line-height:1.45;font-weight:600}
+.rv-top{padding:16px 32px;gap:12px}.rv-top strong{font-size:20px;font-weight:800;color:var(--rv-navy)}
+.rv-content{padding:28px 32px 40px}
+.rv-card{border-radius:18px;padding:22px}
+.rv-card h2,.rv-card h3{font-size:17px;font-weight:800;color:var(--rv-navy)}
+.rv-stat{border-radius:18px;padding:20px;border-top:0;display:flex;flex-direction:column-reverse;gap:10px;position:relative}
+.rv-stat{border-left:4px solid var(--rv-orange)}
+.rv-grid .rv-stat:nth-child(even){border-left-color:var(--rv-navy)}
+.rv-stat span{font-weight:600}.rv-stat b{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.rv-btn{border-radius:10px;padding:11px 18px;font-weight:700;color:var(--rv-navy)!important}
+.rv-btn.navy{color:#fff!important}.rv-btn.danger{color:#fff!important}.rv-btn.ghost{border:2px solid var(--rv-line)}
+.rv-btn.sm{padding:7px 12px}
+.rv th{font-size:12px;font-weight:700}
+.rv td{border-bottom-color:#eef1f6}
+.rv .pill{font-weight:800;padding:4px 10px}
+.rv input[type=text],.rv input[type=email],.rv input[type=password],.rv input[type=number],.rv input[type=tel],.rv input[type=url],.rv input[type=date],.rv input[type=time],.rv input[type=datetime-local],.rv select,.rv textarea{border:1.5px solid #d5dcea;border-radius:12px;padding:11px 14px;background:#f7f9fc}
+.rv-alert{border-radius:12px}
+.rv-guest{background:var(--rv-navy)}
+.rv-guest .rv-card{border-radius:24px;padding:32px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.rv-guest .tag{color:var(--rv-orange-t)}
+@media (max-width:900px){.rv-side{width:272px}.rv-top{padding:12px 14px}.rv-content{padding:16px}}
+
+/* Satıcı Ol (başvuru) sayfası — tasarım tuvalindeki "Satıcı Ol Sayfası" */
+.rv-apply{gap:48px;flex-wrap:wrap;align-items:center;padding:48px 24px}
+.rv-apply__intro{flex:1 1 440px;max-width:600px;color:#fff;display:flex;flex-direction:column;gap:20px}
+.rv-apply__pill{align-self:flex-start;background:var(--rv-orange);color:var(--rv-navy);font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px}
+.rv-apply__intro h2{margin:0;font-size:clamp(34px,5vw,60px);line-height:1.02;font-weight:800;letter-spacing:-2px;color:#fff}
+.rv-apply__intro h2 span{color:#ff8a33}
+.rv-apply__intro p{margin:0;font-size:17px;line-height:1.6;color:#c9d3ea}.rv-apply__intro p b{color:#fff}
+.rv-apply__stats{display:flex;gap:28px;flex-wrap:wrap}.rv-apply__stats div{display:flex;flex-direction:column}
+.rv-apply__stats b{font-size:34px;font-weight:800;color:#fff}.rv-apply__stats small{font-size:13px;color:#c9d3ea;font-weight:600}
+.rv-apply__calc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:700}
+.rv-apply__calc span{background:var(--rv-navy-2);border-radius:12px;padding:10px 14px}.rv-apply__calc b{background:var(--rv-orange);color:var(--rv-navy);border-radius:12px;padding:10px 16px}
+.rv-apply__feat{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rv-apply__feat li{background:var(--rv-navy-2);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.rv-apply__feat b{color:#fff}.rv-apply__feat span{color:#c9d3ea;font-size:14px}
+.rv-apply .rv-card{flex:1 1 460px}
+@media (max-width:900px){.rv-apply{padding:24px 14px;gap:24px}.rv-apply__intro h2{letter-spacing:-1px}}

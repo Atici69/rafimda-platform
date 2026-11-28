@@ -29,6 +29,16 @@ $smarty->assign([
 	'svFollowing' => RvStorefront::isFollowing($idUser, $idVendor),
 	'svIsStaff' => RvReviews::isStaffOf($idUser, $idVendor),
 	'svTab' => $tab,
+	'svProductCount' => (static function (int $id): int {
+		try {
+			$r = DB::execute('SELECT COUNT(*) AS c FROM rafimda_vendor_products vp INNER JOIN products p ON p.id_product = vp.id_product AND p.active = 1 WHERE vp.id_vendor = ?', [$id]);
+
+			return (int) ($r[0]['c'] ?? 0);
+		} catch (\Throwable $e) {
+			return 0;
+		}
+	})($idVendor),
+	'svSince' => !empty($vendor['date_add']) ? substr((string) $vendor['date_add'], 0, 4) : '',
 	'svProducts' => in_array($tab, ['new', 'best'], true) ? RvStorefront::products($idVendor, $tab) : [],
 	'svReviews' => $tab === 'reviews' ? RvReviews::publishedStore($idVendor) : [],
 	'svQuestions' => $tab === 'questions' ? RvQA::publishedStore($idVendor) : [],

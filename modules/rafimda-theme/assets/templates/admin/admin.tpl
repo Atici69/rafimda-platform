@@ -14,6 +14,11 @@
 		<label><input type="checkbox" name="hero" value="1" {if $rtSet.hero == '1'}checked{/if}> Ana sayfada Rafımda hero bölümünü ve kategori şeridini göster</label><br>
 		<label><input type="checkbox" name="sections" value="1" {if $rtSet.sections == '1'}checked{/if}> Ana sayfada dinamik ürün bölümlerini göster (yeni, fırsat, çok satan, en beğenilen)</label><br>
 		<label><input type="checkbox" name="footer" value="1" {if $rtSet.footer == '1'}checked{/if}> Alt bilgi, mobil menü ve kayıt sayfasında satıcı/bayi bağlantılarını göster</label>
+<br>
+		<label><input type="checkbox" name="stores" value="1" {if $rtSet.stores == '1'}checked{/if}> Ana sayfada "Öne Çıkan Mağazalar" bölümünü göster (yalnızca yayında ürünü olan aktif satıcılar)</label><br>
+		<label><input type="checkbox" name="admin_skin" value="1" {if $rtSet.admin_skin == '1'}checked{/if}> Yönetim panelinde Rafımda lacivert/turuncu görünümünü kullan</label>
+		<p><label>Hero üst etiketi (kısa, örn. KIŞ FIRSATLARI) <input type="text" name="kicker" maxlength="40" value="{$rtSet.kicker|escape}" placeholder="ALIŞVERİŞİN YENİ ADRESİ" style="width:100%"></label></p>
+		<p><label>Tanıtımlarda gösterilen komisyon oranı (%) <input type="text" name="commission" maxlength="5" value="{$rtSet.commission|escape}" style="width:90px"></label> <span class="text-muted">Yalnızca ana sayfa metinlerinde görünür; gerçek komisyon hesabını değiştirmez.</span></p>
 		<p><label>Hero başlığı <input type="text" name="title" maxlength="120" value="{$rtSet.title|escape}" placeholder="Aradığınız Her Şey, Rafımda!" style="width:100%"></label></p>
 		<p><label>Hero alt metni <input type="text" name="subtitle" maxlength="220" value="{$rtSet.subtitle|escape}" style="width:100%"></label></p>
 		<p><label>Hero arka plan görseli (isteğe bağlı; /yol veya https://…) <input type="text" name="hero_image" value="{$rtSet.hero_image|escape}" style="width:100%"></label></p>

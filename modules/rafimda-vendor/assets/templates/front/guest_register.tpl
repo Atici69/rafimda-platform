@@ -4,8 +4,25 @@
 	<input type="{$type}" id="f_{$key}" name="{$key}" value="{$form[$key]|default:''}"{if $req} required{/if}>
 	{if $errors[$key]|default:''}<div class="err">{$errors[$key]}</div>{/if}
 {/function}
-<body class="rv"><div class="rv-guest wide"><div class="rv-card">
-	<h1>Rafımda'da <span class="tag">Satıcı Ol</span></h1>
+<body class="rv"><div class="rv-guest wide rv-apply">
+<section class="rv-apply__intro">
+	<span class="rv-apply__pill">MAĞAZA AÇMAK ÜCRETSİZ</span>
+	<h2>Rafında Yoksa,<br><span>Rafımda Var!</span></h2>
+	<p>Ürünlerini Rafımda'nın alıcılarıyla buluştur. Aidat yok, paket yok, mağaza açma ücreti yok — yalnızca tamamlanan satışlardan <b>%{$promoRate|default:'7'} komisyon</b> ödersin.</p>
+	<div class="rv-apply__stats">
+		<div><b>%{$promoRate|default:'7'}</b><small>Komisyon, satış olursa</small></div>
+		<div><b>0 TL</b><small>Aidat ve paket ücreti</small></div>
+		<div><b>0 TL</b><small>Mağaza açma ücreti</small></div>
+	</div>
+	<div class="rv-apply__calc"><span>Örnek: 1.000 TL satış</span><span>− %{$promoRate|default:'7'} komisyon</span><b>= Kazancın {$promoNet|default:'930'} TL</b></div>
+	<ul class="rv-apply__feat">
+		<li><b>Excel &amp; XML ile tek tıkla yükleme</b><span>Ürünlerini dakikalar içinde aktar, fiyat ve stoklar güncel kalsın.</span></li>
+		<li><b>Otomatik kategori eşleştirme</b><span>Ürünlerin doğru kategoriye kendiliğinden yerleşir.</span></li>
+		<li><b>Şeffaf hakediş</b><span>Her siparişte satış tutarını, komisyonu ve net kazancını gör.</span></li>
+	</ul>
+</section>
+<div class="rv-card">
+	<h1>Ücretsiz <span class="tag">Satıcı Başvurusu</span></h1>
 	{if $done && $notice}
 		<div class="rv-alert success">{$notice}</div>
 		<p><a class="rv-btn" href="{$loginUrl}">Satıcı Girişi</a></p>
@@ -69,4 +86,5 @@
 		<p><button class="rv-btn" type="submit">Başvuruyu Gönder</button> <a href="{$loginUrl}">Zaten satıcıyım</a></p>
 	</form>
 	{/if}
-</div></div></body></html>
+</div>
+</div></body></html>

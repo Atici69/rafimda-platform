@@ -151,6 +151,8 @@ class RvAuthFlow
 
 		RvView::display('guest_register', [
 			'rvTitle' => 'Satıcı Ol',
+			'promoRate' => class_exists('RafimdaThemeModule') ? RafimdaThemeModule::commission() : '7',
+			'promoNet' => rtrim(rtrim(number_format(1000 - 10 * (float) str_replace(',', '.', class_exists('RafimdaThemeModule') ? RafimdaThemeModule::commission() : '7'), 2, ',', '.'), '0'), ','),
 			'errors' => $errors,
 			'form' => $form,
 			'loggedIn' => $loggedIn,

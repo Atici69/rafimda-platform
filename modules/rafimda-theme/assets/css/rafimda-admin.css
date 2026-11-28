@@ -1,0 +1,125 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+/*
+ * Rafımda yönetim paneli görünümü — satıcı paneliyle aynı dil: lacivert yan menü, turuncu vurgu, beyaz kartlar.
+ * Yalnızca görünüm: admin.css'teki tasarım değişkenlerini ve birkaç bileşeni ezer, işleyişe dokunmaz.
+ * Kapatmak için: Sistem > Rafımda Tema > "Yönetim panelinde Rafımda görünümünü kullan" kutusunu kaldırın.
+ */
+html:root {
+	--adm-font: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+	--adm-fs-base: 14px;
+	--adm-fs-md: 13.5px;
+	--primary: #0b1f4b;
+	--primary-dark: #071638;
+	--primary-light: #3a5089;
+	--accent: #e8650a;
+	--accent-pink: #ff7a1a;
+	--bg: #f4f6fa;
+	--text: #0b1f4b;
+	--text-secondary: #5b6478;
+	--muted: #6b7488;
+	--border: #e3e8f2;
+	--blue-soft: #3a5089;
+	--pink-soft: #fff1e6;
+	--orange-soft: #fff1e6;
+	--adm-primary: #0b1f4b;
+	--adm-primary-hover: #071638;
+	--adm-primary-ring: rgba(11, 31, 75, .18);
+	--adm-accent: #e8650a;
+	--adm-accent-hover: #c2410c;
+	--adm-accent-soft: #fff1e6;
+	--adm-accent-ring: rgba(255, 122, 26, .22);
+	--adm-bg: #f4f6fa;
+	--adm-sidebar: #0b1f4b;
+	--adm-sidebar-hover: rgba(255, 255, 255, .07);
+	--adm-sidebar-active: #ff7a1a;
+	--adm-sidebar-text: #c9d3ea;
+	--adm-sidebar-text-active: #ffffff;
+	--adm-border: #e3e8f2;
+	--adm-heading: #0b1f4b;
+	--adm-text: #0b1f4b;
+	--adm-radius: 18px;
+}
+html body.admin-body { font-family: var(--adm-font); background: var(--adm-bg); color: var(--adm-text); }
+
+/* ---- Yan menü: lacivert ---- */
+html body .sidebar { background: #0b1f4b; color: #c9d3ea; border-right: 0; }
+html body .sidebar-header { border-bottom-color: rgba(255, 255, 255, .08); }
+html body .sidebar-brand, html body .sidebar-brand__text strong { color: #fff; }
+html body .sidebar-brand__text small { color: #ffb273; letter-spacing: 1px; font-weight: 700; }
+html body .sidebar-brand__logo { background: #fff; border-radius: 12px; }
+html body .sidebar-collapse-btn { color: #c9d3ea; background: rgba(255, 255, 255, .06); border-color: transparent; }
+html body .sidebar-collapse-btn:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+html body .sidebar-user { background: #13295e; }
+html body .sidebar-user:hover { background: #1a3370; }
+html body .sidebar-user__avatar { background: #fff; color: #0b1f4b; border-radius: 12px; }
+html body .sidebar-user__meta strong { color: #fff; }
+html body .sidebar-user__meta small { color: #c9d3ea; }
+html body .nav-accordion__toggle { color: #c9d3ea; font-weight: 600; }
+html body .nav-accordion__toggle:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+html body .nav-accordion.has-active > .nav-accordion__toggle { color: #fff; }
+html body .nav-accordion__icon { background: rgba(255, 255, 255, .08); color: #c9d3ea; }
+html body .nav-accordion.has-active > .nav-accordion__toggle .nav-accordion__icon,
+html body .nav-accordion.is-open > .nav-accordion__toggle .nav-accordion__icon { background: #ff7a1a; color: #0b1f4b; }
+html body .nav-accordion.is-open .nav-accordion__chevron { color: #ffb273; }
+html body .nav-accordion.is-open > .nav-accordion__body { border-left-color: rgba(255, 255, 255, .12); }
+html body .menu-item { color: #c9d3ea; }
+html body .menu-item:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+html body .menu-item.active { background: #ff7a1a; color: #0b1f4b; font-weight: 700; }
+html body .menu-item.active::before { display: none; }
+html body .menu-item.active .menu-item__icon { color: #0b1f4b; opacity: 1; }
+html body .nav-badge { background: #ff7a1a; color: #0b1f4b; font-weight: 800; }
+html body .sidebar-footer { border-top-color: rgba(255, 255, 255, .08); }
+html body .sidebar-footer__link { color: #c9d3ea; }
+html body .sidebar-footer__link:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+html body .sidebar-flyout { background: #0b1f4b; color: #c9d3ea; border-color: #13295e; }
+html body .sidebar-flyout__title { color: #fff; }
+html body .sidebar ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); }
+
+/* ---- Üst çubuk ---- */
+html body .header { background: #fff; border-bottom-color: #e3e8f2; }
+html body .header-page-title h1 { color: #0b1f4b; font-weight: 800; letter-spacing: -.3px; }
+html body .header-search, html body .header-cmdk-trigger { background: #f7f9fc; border: 1.5px solid #e3e8f2; border-radius: 12px; color: #5b6478; }
+html body .header-search:hover, html body .header-cmdk-trigger:hover { border-color: #0b1f4b; }
+html body .header-icon-btn { border-radius: 10px; color: #0b1f4b; }
+html body .header-icon-btn:hover { background: #fff1e6; color: #c2410c; }
+
+/* ---- Kartlar, başlıklar, tablolar ---- */
+html body .card { border: 1px solid #e3e8f2; border-radius: 18px; box-shadow: none; }
+html body .card-header { background: #fff; border-bottom-color: #e3e8f2; font-weight: 800; color: #0b1f4b; }
+html body h1, html body h2, html body h3, html body h4, html body h5 { color: #0b1f4b; }
+html body .table thead th, html body .table > thead > tr > th { color: #5b6478; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border-bottom-color: #e3e8f2; }
+html body .table td { border-color: #eef1f6; }
+html body .table-hover > tbody > tr:hover > * { background: #f7f9fc; }
+
+/* ---- Butonlar ---- */
+html body .btn { border-radius: 10px; font-weight: 700; }
+html body .btn-primary { background: #0b1f4b; border-color: #0b1f4b; color: #fff; }
+html body .btn-primary:hover, html body .btn-primary:focus { background: #071638; border-color: #071638; color: #fff; }
+html body .btn-outline-primary { color: #0b1f4b; border-color: #0b1f4b; }
+html body .btn-outline-primary:hover { background: #0b1f4b; color: #fff; }
+html body .btn-success { background: #ff7a1a; border-color: #ff7a1a; color: #0b1f4b; }
+html body .btn-success:hover, html body .btn-success:focus { background: #e8650a; border-color: #e8650a; color: #0b1f4b; }
+html body .btn-warning { background: #ff7a1a; border-color: #ff7a1a; color: #0b1f4b; }
+
+/* ---- Form alanları ---- */
+html body .form-control, html body .form-select { border: 1.5px solid #d5dcea; border-radius: 12px; background-color: #f7f9fc; color: #0b1f4b; }
+html body .form-control:focus, html body .form-select:focus { border-color: #ff7a1a; box-shadow: 0 0 0 3px rgba(255, 122, 26, .2); background-color: #fff; }
+html body .form-label { color: #0b1f4b; font-weight: 600; }
+html body .form-check-input:checked { background-color: #0b1f4b; border-color: #0b1f4b; }
+
+/* ---- Rozetler, sekmeler, sayfalama ---- */
+html body .badge.bg-primary, html body .badge-primary { background: #0b1f4b !important; }
+html body .badge.bg-warning { background: #ff7a1a !important; color: #0b1f4b !important; }
+html body .nav-tabs .nav-link.active, html body .nav-pills .nav-link.active { color: #0b1f4b; border-bottom: 3px solid #ff7a1a; font-weight: 700; }
+html body .nav-pills .nav-link.active { background: #ff7a1a; border-bottom: 0; }
+html body .page-item.active .page-link { background: #0b1f4b; border-color: #0b1f4b; color: #fff; }
+html body .page-link { color: #0b1f4b; border-radius: 8px; }
+html body .dropdown-item.active, html body .dropdown-item:active { background: #ff7a1a; color: #0b1f4b; }
+html body .alert { border-radius: 14px; }
+
+/* ---- Pano dönem düğmeleri ---- */
+html body .dash-chart-filter.is-active, html body .dash-period-pill.is-active, html body .dash-corp-period__btn.is-active, html body .ps-filter-pill.active { background: #0b1f4b; color: #fff; border-color: #0b1f4b; box-shadow: none; }
+
+@media (max-width: 991.98px) {
+	html body .sidebar { box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
+}
