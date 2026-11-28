@@ -11,8 +11,8 @@ class XmlImportModule extends ModuleBase
 {
 	public string $name = 'xml-import';
 	public string $title = 'XML Ürün Aktarım';
-	public string $version = '1.0.0';
-	public string $description = 'XML dosyası veya URL ile ürün ekleme / güncelleme (stok kodu, barkod veya ürün adı eşleştirme)';
+	public string $version = '1.1.0';
+	public string $description = 'XML dosyası veya adresi ile ürün ekleme / güncelleme — XML Hub etkinse her biçim otomatik tanınır (elle eşleştirme yok)';
 	public string $author = 'FShop';
 
 	public array $apiActions = [
@@ -48,6 +48,12 @@ class XmlImportModule extends ModuleBase
 	public function boot(): void
 	{
 		$this->registerAdminMenuLink('XML Import', 'catalog', 88);
+	}
+
+	/** XML Hub kurulu ve etkinse içe aktarma onun otomatik motoruyla yapılır. */
+	public static function autoAvailable(): bool
+	{
+		return class_exists('XhAuto') && class_exists('Module') && Module::isEnabled('xml-hub');
 	}
 
 	public function adminPage(): void
@@ -106,15 +112,23 @@ class XmlImportModule extends ModuleBase
 				Settings::set(XmlImportService::SETTING_FEED_URL, $feedUrl);
 				Settings::set(XmlImportService::SETTING_UPDATE_IMAGES, $updateImages ? '1' : '0');
 
-				if ($source === 'url') {
-					$result = XmlImportService::importFromUrl($feedUrl, $matchKey, $updateImages, $limit);
+				if (self::autoAvailable()) {
+					// Tam otomatik yol (XML Hub): her XML biçimi tanınır, alan/marka/kategori elle eşlenmez.
+					$auto = XhAuto::start(0, $source === 'url' ? $feedUrl : '', $source === 'url' ? null : ($_FILES['xml_file'] ?? null), '', [], 10);
+					$flash = (string) $auto['message'];
+					$flashType = $auto['success'] ? 'success' : ($auto['id_connection'] > 0 ? 'warning' : 'danger');
+					$autoConnUrl = $auto['id_connection'] > 0 ? Admin::url('module-xml-hub') . '?view=conn&id=' . (int) $auto['id_connection'] . ($auto['success'] ? '' : '&tab=mapping') : '';
 				} else {
-					$result = XmlImportService::importFromUpload($_FILES['xml_file'] ?? [], $matchKey, $updateImages, $limit);
-				}
+					if ($source === 'url') {
+						$result = XmlImportService::importFromUrl($feedUrl, $matchKey, $updateImages, $limit);
+					} else {
+						$result = XmlImportService::importFromUpload($_FILES['xml_file'] ?? [], $matchKey, $updateImages, $limit);
+					}
 
-				$flash = (string) ($result['message'] ?? '');
-				$flashType = !empty($result['success']) ? 'success' : 'danger';
-				$stats = is_array($result['stats'] ?? null) ? $result['stats'] : null;
+					$flash = (string) ($result['message'] ?? '');
+					$flashType = !empty($result['success']) ? 'success' : 'danger';
+					$stats = is_array($result['stats'] ?? null) ? $result['stats'] : null;
+				}
 			}
 		}
 
@@ -122,6 +136,9 @@ class XmlImportModule extends ModuleBase
 		$cronUrl = rtrim((string) $domain, '/') . '/api/module.php?m=xml-import&action=cron&token=' . rawurlencode($shopToken);
 
 		$smarty->assign([
+			'xmlAuto' => self::autoAvailable(),
+			'xmlAutoConnUrl' => $autoConnUrl ?? '',
+			'xmlHubUrl' => self::autoAvailable() ? Admin::url('module-xml-hub') : '',
 			'pageTitle' => $this->title,
 			'flash' => $flash,
 			'flashType' => $flashType,

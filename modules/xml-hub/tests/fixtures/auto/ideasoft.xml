@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+<item><id>55</id><label>Çelik Termos 500 ml</label><mainCategory>Ev &amp; Yaşam</mainCategory><category>Mutfak</category><subCategory>Termos</subCategory><brand>Stanley</brand><stockAmount>40</stockAmount><price1>899.90</price1><tax>20</tax><currencyAbbr>TL</currencyAbbr><picture1Path>https://img.example.com/t1.jpg</picture1Path><picture2Path>https://img.example.com/t2.jpg</picture2Path><details>Paslanmaz çelik</details><barcode>8691111111111</barcode><stockCode>TRM-55</stockCode></item>
+<item><id>56</id><label>Seramik Kupa</label><mainCategory>Ev &amp; Yaşam</mainCategory><category>Mutfak</category><subCategory>Kupa</subCategory><brand>Paşabahçe</brand><stockAmount>0</stockAmount><price1>149.00</price1><tax>20</tax><currencyAbbr>TL</currencyAbbr><picture1Path>https://img.example.com/k1.jpg</picture1Path><picture2Path></picture2Path><details>350 ml</details><barcode>8691111111112</barcode><stockCode>KP-56</stockCode></item>
+</root>

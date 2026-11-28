@@ -62,7 +62,7 @@ DB::execute("INSERT INTO rafimda_vendors (owner_user_id, store_name, store_slug,
 $vA = 1; $vB = 2;
 $mapping = ['fields' => ['name' => 'Name', 'sku' => 'Sku', 'price' => 'Price', 'stock' => 'Qty', 'brand' => '=MarkaA', 'category' => '=Giyim', 'images' => 'Images/Img', 'description' => 'Desc', 'cargo_price' => 'Cargo']];
 $mk = function (int $vendor, string $xml, array $opt = [], string $name = 'Tedarikçi', int $supplier = 0) use ($mapping): int {
-	$r = XhRepo::createConnection($vendor, ['name' => $name, 'id_supplier' => $supplier, 'source_type' => 'file', 'file_path' => put($xml), 'options' => array_merge(['default_category' => 1, 'default_brand' => 1], $opt)]);
+	$r = XhRepo::createConnection($vendor, ['name' => $name, 'id_supplier' => $supplier, 'source_type' => 'file', 'file_path' => put($xml), 'options' => array_merge(['default_category' => 1, 'default_brand' => 1, 'auto_match' => 0], $opt)]);
 	XhRepo::setConn($r['id'], ['mapping' => json_encode($mapping)]);
 	return (int) $r['id'];
 };
@@ -164,7 +164,7 @@ ok(XhMeta::get((int) DB::getValue("SELECT id_product FROM products WHERE stock_c
 section('Varyant: yeni oluşturma ve güncelleme');
 $vm = ['fields' => ['name' => 'Name', 'sku' => 'Sku', 'price' => 'Price', 'brand' => '=MarkaA', 'category' => '=Giyim'], 'variant_source' => 'Variants/Item', 'variant_fields' => ['sku' => 'Sku', 'size' => 'Size', 'stock' => 'Qty', 'price' => 'Price']];
 $mkv = function (array $variants, array $opt) use ($vm, $vA): int {
-	$r = XhRepo::createConnection($vA, ['name' => 'Varyantlı', 'source_type' => 'file', 'file_path' => put(feed([['Name' => 'Varyantlı Tişört', 'Sku' => 'VT' . count($variants), 'Price' => '50', 'Variants' => $variants]])), 'options' => array_merge(['default_category' => 1, 'default_brand' => 1], $opt)]);
+	$r = XhRepo::createConnection($vA, ['name' => 'Varyantlı', 'source_type' => 'file', 'file_path' => put(feed([['Name' => 'Varyantlı Tişört', 'Sku' => 'VT' . count($variants), 'Price' => '50', 'Variants' => $variants]])), 'options' => array_merge(['default_category' => 1, 'default_brand' => 1, 'auto_match' => 0], $opt)]);
 	XhRepo::setConn($r['id'], ['mapping' => json_encode($vm)]);
 	return (int) $r['id'];
 };

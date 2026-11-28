@@ -12,6 +12,12 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 3.0.0 sonrası geliştirmeler **3.0.2** altında toplandı.
 
 ---
+## [Yayınlanmadı] — Otomatik XML aktarımı (2026-11-29)
+
+- **xml-hub 0.4.0:** XML adresi veya dosyası ile tek adımda, elle eşleştirme olmadan ürün aktarımı (alan, marka, kategori, varyant ve görseller otomatik). Eşleşmeyen kategori "Diğer Ürünler"e, markasız ürün "Diğer" markasına alınır. KDV ekleme seçeneği. Sayfa açıkken aktarım cron'suz ilerler.
+- **xml-import 1.1.0:** XML Hub etkinse yönetimdeki "XML Ürün Aktarım" ekranı aynı otomatik motoru kullanır (eşleştirme alanı seçimi gizlenir).
+- **rafimda-vendor:** Toplu ürün yükleme sayfasına "XML ile tek adımda aktar" kutusu.
+
 ## [Yayınlanmadı] — Rafımda yeni tasarım (2026-11-29)
 
 - **rafimda-theme 0.3.0:** Ana sayfa tasarım tuvalindeki "Ana Sayfa" ekranına göre yenilendi: raf çizimli lacivert hero, "%7 komisyon" ve "Satıcı Paneli" yan kartları, güven şeridi, kart tipi kategoriler, yeni ürün kartları, **Öne Çıkan Mağazalar** (yalnızca yayında ürünü olan aktif satıcılar), "Rafında Yoksa, Rafımda Var!" satıcı bandı. theme4 üst/alt bilgisi marka renklerine boyandı (yalnızca CSS).

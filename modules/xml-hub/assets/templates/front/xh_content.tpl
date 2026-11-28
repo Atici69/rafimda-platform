@@ -29,6 +29,7 @@
 {/if}
 
 {if $view == 'list'}
+{include file="file:{$xhTplDir}xh_auto.tpl"}
 <div class="xh-card">
 	<div class="row"><h2 style="margin:0">XML bağlantılarım</h2><span style="flex:1"></span>
 		{if $xhCanManage}<form method="post" style="margin:0"><input type="hidden" name="token" value="{$xhToken|escape}"><input type="hidden" name="xhAction" value="queue_tick"><button class="btn ghost sm" type="submit">Kuyruğu şimdi işle ({$queue|escape})</button></form>
@@ -49,7 +50,9 @@
 {/if}
 
 {if $view == 'new'}
-<div class="xh-card" style="max-width:760px"><h2>Yeni XML bağlantısı</h2>
+{include file="file:{$xhTplDir}xh_auto.tpl"}
+<details class="xh-card" style="max-width:760px"><summary><strong>Gelişmiş: elle ayarlı bağlantı</strong> <span class="muted">(yalnızca otomatik tanıma yetmezse)</span></summary>
+<div><h2>Yeni XML bağlantısı</h2>
 	{if !$xhCanManage}<div class="alert warning">Bu işlem için yetkiniz yok.</div>{else}
 	<form method="post" enctype="multipart/form-data"><input type="hidden" name="token" value="{$xhToken|escape}"><input type="hidden" name="xhAction" value="conn_create">
 		<label>Bağlantı adı</label><input type="text" name="name" maxlength="120" required>
@@ -63,7 +66,7 @@
 		{include file="file:{$xhTplDir}xh_options.tpl"}
 		<p><button class="btn" type="submit">Oluştur ve test et</button></p>
 	</form>{/if}
-</div>
+</div></details>
 {/if}
 
 {if $view == 'suppliers'}
@@ -109,6 +112,17 @@
 {if $conn.last_error}<div class="alert danger">Son hata: {$conn.last_error|escape}</div>{/if}
 
 {if $tab == 'general'}
+{if $lastRun}
+<div class="xh-card xh-progress"{if $lastRun.status == 'queued' || $lastRun.status == 'running'} data-xh-refresh="4"{/if}>
+	<div class="row"><h3 style="margin:0">{if $lastRun.status == 'queued' || $lastRun.status == 'running'}Ürünler aktarılıyor…{elseif $lastRun.status == 'done'}Aktarım tamamlandı{elseif $lastRun.status == 'failed'}Aktarım başarısız{else}Aktarım durduruldu{/if}</h3><span style="flex:1"></span>
+		<span class="pill {if $lastRun.status == 'done'}ok{elseif $lastRun.status == 'failed'}bad{else}warn{/if}">{if $lastRun.total > 0}{$lastRun.item_offset|escape} / {$lastRun.total|escape}{else}hazırlanıyor{/if}</span></div>
+	{if $lastRun.total > 0}<div class="bar" style="margin:12px 0"><i style="width:{($lastRun.item_offset / $lastRun.total * 100)|string_format:'%d'}%"></i></div>{/if}
+	<div class="xh-progress__nums"><span><b>{$lastRun.created|escape}</b> yeni ürün</span><span><b>{$lastRun.updated|escape}</b> güncellendi</span><span><b>{$lastRun.unchanged|escape}</b> değişmedi</span><span><b>{$lastRun.failed|escape}</b> hatalı</span></div>
+	{if $lastRun.status == 'queued' || $lastRun.status == 'running'}<p class="muted" style="margin:8px 0 0">Bu sayfa açık kaldıkça aktarım devam eder ve sayfa kendini yeniler. Sayfayı kapatırsan aktarım zamanlanmış görevle sürer.</p>
+	{elseif $lastRun.failed > 0}<p style="margin:8px 0 0"><a href="{$xhBase|escape}?view=conn&amp;id={$conn.id_connection|escape}&amp;tab=errors">Hatalı ürünlerin nedenlerini gör →</a></p>{/if}
+	{if $lastRun.message}<p class="muted" style="margin:6px 0 0">{$lastRun.message|escape}</p>{/if}
+</div>
+{/if}
 <div class="grid g2">
 <div class="xh-card"><h3>Durum</h3>
 	<p>Ürün satırı: {foreach $counts as $st => $n}<span class="pill">{$st|escape}: {$n|escape}</span> {foreachelse}<span class="muted">henüz yok</span>{/foreach}</p>

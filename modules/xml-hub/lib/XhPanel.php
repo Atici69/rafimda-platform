@@ -69,6 +69,9 @@ class XhPanel
 		}
 
 		$view = (string) ($_GET['view'] ?? 'list');
+
+		// Cron kurulmamış olsa bile: sayfa açıkken bekleyen/çalışan içe aktarma kısa parçalarla ilerler (sayfa kendini yeniler).
+		$this->progressTick($view);
 		$common = ['xhAdmin' => $this->admin, 'xhBase' => $this->base, 'xhTitles' => ['list' => 'Bağlantılarım', 'new' => 'Yeni XML', 'suppliers' => 'Tedarikçiler', 'runs' => 'İşlem geçmişi', 'changes' => 'Fiyat/stok değişimleri', 'errors' => 'Hata raporları'] + ($this->admin ? [] : ['export' => 'XML dışa aktarma'])];
 
 		switch ($view) {
@@ -146,6 +149,7 @@ class XhPanel
 		$vars = $common + ['conn' => $conn, 'tab' => $tab, 'opt' => $opt, 'mapping' => $mapping, 'intervals' => $this->intervals(), 'targets' => XhMapper::TARGETS, 'vtargets' => XhMapper::VARIANT_TARGETS, 'categories' => $this->categories(), 'brands' => $this->brands(), 'counts' => XhRepo::itemCounts($id), 'sampleOk' => false, 'keys' => [], 'rows' => [], 'distinctCats' => [], 'distinctBrands' => [], 'suppliers' => XhRepo::suppliers((int) $conn['id_vendor']), 'hasAuth' => XhRepo::hasAuth($id), 'unmapped' => ['brand' => [], 'category' => []], 'mapBrand' => (array) ($mapping['brand_map'] ?? []), 'mapCategory' => (array) ($mapping['category_map'] ?? [])];
 		$sample = $this->sampleFile($conn);
 		$vars['sampleOk'] = $sample !== '';
+		$vars['lastRun'] = class_exists('XhAuto') ? XhAuto::lastRun($id) : null;
 
 		try {
 			if (($tab === 'mapping' || $tab === 'preview') && $sample !== '' && (string) $conn['item_path'] !== '') {
@@ -261,6 +265,10 @@ class XhPanel
 			case 'export_revoke':
 				$ok = !$this->admin && XhExport::revoke($this->vendor, (int) self::post('id_feed'));
 				$this->go(['view' => 'export'], $ok ? 'success' : 'danger', $ok ? 'Besleme iptal edildi.' : 'Besleme bulunamadı.');
+				break;
+
+			case 'auto_import':
+				$this->autoImport();
 				break;
 
 			case 'conn_create':
@@ -406,6 +414,52 @@ class XhPanel
 		}
 
 		return $out;
+	}
+
+	/** Sayfa görüntülenirken açık işlemi kısa bir süre ilerletir (yalnızca kendi kapsamı). */
+	private function progressTick(string $view): void
+	{
+		if (!in_array($view, ['list', 'conn', 'runs'], true) || !class_exists('XhAuto') || defined('XH_NO_PAGE_TICK')) {
+			return;
+		}
+
+		try {
+			$scope = $this->scope();
+
+			if (XhAuto::hasOpenRun($scope)) {
+				XhRunner::tick(8, 400, $scope);
+			}
+		} catch (Throwable $e) {
+			error_log('xml-hub page tick: ' . $e->getMessage());
+		}
+	}
+
+	/** Tek adım: adres/dosya → otomatik eşleştirme → içe aktarma başlar. */
+	private function autoImport(): void
+	{
+		$opt = [];
+
+		if (self::post('price_markup_percent') !== '') {
+			$opt['price_markup_percent'] = max(-90.0, min(500.0, (float) str_replace(',', '.', self::post('price_markup_percent'))));
+		}
+
+		if (self::post('add_vat') === '1') {
+			$opt['add_vat'] = 1;
+		}
+
+		$url = self::post('url');
+		$file = isset($_FILES['xml_file']) && is_array($_FILES['xml_file']) ? $_FILES['xml_file'] : null;
+		$r = XhAuto::start($this->ownerFor(), $url, $file, '', $opt, 10);
+
+		if ($r['success']) {
+			$this->go(['view' => 'conn', 'id' => $r['id_connection']], 'success', $r['message']);
+		}
+
+		if ($r['id_connection'] > 0) {
+			$this->go(['view' => 'conn', 'id' => $r['id_connection'], 'tab' => 'mapping'], 'warning', $r['message']);
+		}
+
+		$this->go(['view' => 'new'], 'danger', $r['message']);
 	}
 
 	private function createConnection(): void

@@ -159,7 +159,7 @@ $vA = 1; $vB = 2;
 $mapping = ['fields' => ['name' => 'Name', 'sku' => 'Sku', 'price' => 'Price', 'stock' => 'Qty', 'brand' => '=MarkaA', 'category' => '=Giyim', 'images' => 'Images/Img', 'description' => 'Desc']];
 $mkConn = function (int $vendor, string $xml, array $opt = [], string $name = 'Tedarikçi') use ($mapping): int {
 	$path = put($xml);
-	$r = XhRepo::createConnection($vendor, ['name' => $name, 'source_type' => 'file', 'file_path' => $path, 'options' => array_merge(['create_new' => 1, 'update_existing' => 1, 'sync_price' => 1, 'sync_stock' => 1, 'default_category' => 1, 'default_brand' => 1], $opt)]);
+	$r = XhRepo::createConnection($vendor, ['name' => $name, 'source_type' => 'file', 'file_path' => $path, 'options' => array_merge(['create_new' => 1, 'update_existing' => 1, 'sync_price' => 1, 'sync_stock' => 1, 'default_category' => 1, 'default_brand' => 1, 'auto_match' => 0], $opt)]);
 	XhRepo::setConn($r['id'], ['mapping' => json_encode($mapping)]);
 	return (int) $r['id'];
 };

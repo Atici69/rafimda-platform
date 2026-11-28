@@ -9,7 +9,7 @@ class XhRepo
 	public const DEFAULT_OPTIONS = [
 		'create_new' => 1, 'update_existing' => 1, 'sync_price' => 1, 'sync_stock' => 1, 'sync_description' => 0, 'sync_images' => 0,
 		'price_markup_percent' => 0, 'price_add' => 0, 'default_category' => 0, 'default_brand' => 0, 'max_images' => 5,
-		'image_mode' => 'if_empty', 'sync_cargo' => 1, 'create_variants' => 1,
+		'image_mode' => 'if_empty', 'sync_cargo' => 1, 'create_variants' => 1, 'auto_match' => 1, 'add_vat' => 0,
 	];
 
 	public static function now(): string
@@ -102,7 +102,7 @@ class XhRepo
 	{
 		$o = [];
 
-		foreach (['create_new', 'update_existing', 'sync_price', 'sync_stock', 'sync_description', 'sync_images', 'sync_cargo', 'create_variants'] as $b) {
+		foreach (['create_new', 'update_existing', 'sync_price', 'sync_stock', 'sync_description', 'sync_images', 'sync_cargo', 'create_variants', 'auto_match', 'add_vat'] as $b) {
 			$o[$b] = array_key_exists($b, $in) ? (!empty($in[$b]) ? 1 : 0) : (int) self::DEFAULT_OPTIONS[$b]; // formlar işaretsiz kutu için gizli "0" gönderir
 		}
 

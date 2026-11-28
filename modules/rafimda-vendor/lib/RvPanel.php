@@ -464,6 +464,8 @@ class RvPanel
 				'categories' => Category::getProductSelectOptions(),
 				'brands' => DB::execute('SELECT id_brand, brand_name FROM brands WHERE active = 1 ORDER BY brand_name ASC') ?: [],
 				'history' => DB::execute('SELECT * FROM rafimda_import_log WHERE id_vendor = ? ORDER BY id_import DESC LIMIT 10', [$idVendor]) ?: [],
+				'xmlAutoOn' => class_exists('XhAuto') && class_exists('Module') && Module::isEnabled('xml-hub'),
+				'xmlHubUrl' => RvView::url('xml-merkezi'),
 			]];
 		}
 

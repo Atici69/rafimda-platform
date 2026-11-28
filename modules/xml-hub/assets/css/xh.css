@@ -30,3 +30,17 @@
 @media (max-width:760px){.xh .g2,.xh .g3{grid-template-columns:1fr}.xh-wrap{padding:12px}.xh th,.xh td{padding:6px}}
 
 .xh .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.xh .tbl-wrap table{min-width:520px}.xh td,.xh th{text-align:left;padding:8px 10px;border-bottom:1px solid #e5e7eb;word-break:break-word;vertical-align:top}.xh th{background:#f3f6fb;color:#0b2545;white-space:nowrap}
+
+/* Otomatik aktarım kartı */
+.xh-auto{border:2px solid #ff7a1a;background:#fff;max-width:820px}
+.xh-auto__badge{display:inline-block;background:#ff7a1a;color:#0b1f4b;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+.xh-auto__head h2{font-size:22px}
+.xh-auto__form{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.xh-auto__url{font-size:16px;padding:12px 14px}
+.xh-auto__or{display:flex;align-items:center;gap:10px;color:#5b6478;font-size:13px;margin:6px 0}.xh-auto__or::before,.xh-auto__or::after{content:"";flex:1;height:1px;background:#e3e8f2}
+.xh-auto__price{margin:8px 0;border:1px dashed #d5dcea;border-radius:10px;padding:8px 12px}.xh-auto__price summary{cursor:pointer;font-weight:600}
+.xh-auto__chk{display:flex!important;align-items:center;gap:8px;margin-top:28px!important}
+.xh-auto__btn{align-self:flex-start;font-size:16px;padding:14px 24px;margin-top:6px;background:#ff7a1a!important;color:#0b1f4b!important;font-weight:800}
+.xh-auto__btn:disabled{opacity:.7;cursor:progress}
+.xh-progress__nums{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}.xh-progress__nums b{font-size:18px}
+details.xh-card>summary{cursor:pointer}

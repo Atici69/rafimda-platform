@@ -6,7 +6,7 @@ if (!defined('IN_SCRIPT') && !defined('IN_ADMIN')) {
 
 require_once dirname(__DIR__, 2) . '/core/ModuleBase.php';
 
-foreach (['XhUrlGuard', 'XhHttp', 'XhXml', 'XhMapper', 'XhMigrator', 'XhOwner', 'XhStorage', 'XhCrypt', 'XhMeta', 'XhExport', 'XhRepo', 'XhSink', 'XhImporter', 'XhRunner', 'XhPanel'] as $xhClass) {
+foreach (['XhUrlGuard', 'XhHttp', 'XhXml', 'XhMapper', 'XhMigrator', 'XhOwner', 'XhStorage', 'XhCrypt', 'XhMeta', 'XhExport', 'XhRepo', 'XhSink', 'XhImporter', 'XhAuto', 'XhRunner', 'XhPanel'] as $xhClass) {
 	require_once __DIR__ . '/lib/' . $xhClass . '.php';
 }
 
@@ -19,12 +19,12 @@ foreach (['XhUrlGuard', 'XhHttp', 'XhXml', 'XhMapper', 'XhMigrator', 'XhOwner', 
  */
 class XmlHubModule extends ModuleBase
 {
-	public const VERSION = '0.3.0';
+	public const VERSION = '0.4.0';
 
 	public string $name = 'xml-hub';
 	public string $title = 'XML Hub';
 	public string $version = self::VERSION;
-	public string $description = 'Tedarikçi XML içe aktarma ve senkronizasyon: güvenli alma (SSRF/XXE korumalı), alan eşleştirme, kuyruk, fiyat/stok geçmişi';
+	public string $description = 'Tedarikçi XML içe aktarma: adres veya dosya ile tam otomatik (alan, marka, kategori otomatik eşleşir), güvenli alma, kuyruk, fiyat/stok senkronizasyonu';
 	public string $author = 'Rafımda';
 
 	public array $routes = [

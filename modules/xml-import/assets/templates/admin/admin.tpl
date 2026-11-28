@@ -25,11 +25,15 @@
 			<input type="hidden" name="token" value="{$adminToken}">
 
 			<h2 class="h6 mb-3">{'XML product import'|adminT}</h2>
+			{if $xmlAuto}
+			<div class="alert alert-success small mb-3"><strong>Otomatik mod açık.</strong> XML adresini yapıştırın veya dosyayı seçip "Start import"a basın. Ürün adı, fiyat, stok, görseller, varyantlar, marka ve kategori XML'in biçimine bakılmaksızın otomatik tanınır; elle eşleştirme gerekmez. Adres verilirse fiyat/stok 6 saatte bir güncellenir.{if $xmlHubUrl} Tüm XML bağlantıları: <a href="{$xmlHubUrl|escape}">XML Hub</a>.{/if}</div>
+			{if $xmlAutoConnUrl}<div class="alert alert-info small mb-3"><a href="{$xmlAutoConnUrl|escape}"><strong>Aktarım ilerlemesini görüntüle →</strong></a></div>{/if}
+			{/if}
 			<p class="text-muted small mb-3">
 				{'Upload an XML file or paste a feed URL. Matching products are updated; others are created. Missing categories and brands are added automatically.'|adminT}
 			</p>
 
-			<div class="mb-3">
+			<div class="mb-3{if $xmlAuto} d-none{/if}">
 				<label class="form-label">{'Match products by'|adminT}</label>
 				<select name="match_key" class="form-select"{if $xmlDemoMode} disabled{/if}>
 					<option value="stock_code"{if $xmlMatchKey == 'stock_code'} selected{/if}>{'Stock code (productCode)'|adminT}</option>
@@ -61,14 +65,14 @@
 				<input type="url" name="feed_url" id="xmlFeedUrl" class="form-control" value="{$xmlFeedUrl|escape}" placeholder="https://example.com/products.xml"{if $xmlDemoMode} disabled{/if}>
 			</div>
 
-			<div class="form-check mb-3">
+			<div class="form-check mb-3{if $xmlAuto} d-none{/if}">
 				<input class="form-check-input" type="checkbox" name="update_images" id="xmlUpdateImages" value="1"{if $xmlUpdateImages} checked{/if}{if $xmlDemoMode} disabled{/if}>
 				<label class="form-check-label" for="xmlUpdateImages">
 					{'Also refresh images when updating existing products'|adminT}
 				</label>
 			</div>
 
-			<div class="mb-3">
+			<div class="mb-3{if $xmlAuto} d-none{/if}">
 				<label class="form-label" for="xmlImportLimit">{'How many products?'|adminT}</label>
 				<select name="import_limit" id="xmlImportLimit" class="form-select"{if $xmlDemoMode} disabled{/if}>
 					<option value="0">{'All products'|adminT}</option>

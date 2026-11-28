@@ -8,6 +8,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', '1');
 define('IN_SCRIPT', true);
 define('XH_TEST', true);
+define('XH_NO_PAGE_TICK', true);
 define('XH_STORAGE_DIR', sys_get_temp_dir() . '/xh_test_' . getmypid());
 
 $GLOBALS['db'] = new PDO('sqlite::memory:');
@@ -119,7 +120,7 @@ $rv = dirname(__DIR__, 2) . '/rafimda-vendor/lib/';
 foreach (['RvMigrator', 'RvPerm', 'RvAudit', 'RvVendor', 'RvContext', 'RvProducts', 'RvPlans'] as $c) {
 	require_once $rv . $c . '.php';
 }
-foreach (['XhUrlGuard', 'XhHttp', 'XhXml', 'XhMapper', 'XhMigrator', 'XhOwner', 'XhStorage', 'XhCrypt', 'XhMeta', 'XhExport', 'XhRepo', 'XhSink', 'XhImporter', 'XhRunner', 'XhPanel'] as $c) {
+foreach (['XhUrlGuard', 'XhHttp', 'XhXml', 'XhMapper', 'XhMigrator', 'XhOwner', 'XhStorage', 'XhCrypt', 'XhMeta', 'XhExport', 'XhRepo', 'XhSink', 'XhImporter', 'XhAuto', 'XhRunner', 'XhPanel'] as $c) {
 	require_once dirname(__DIR__) . '/lib/' . $c . '.php';
 }
 

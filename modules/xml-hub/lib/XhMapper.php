@@ -33,7 +33,7 @@ class XhMapper
 		'vat' => ['KDV oranı', false, false],
 	];
 
-	public const VARIANT_TARGETS = ['sku' => 'Varyant SKU', 'barcode' => 'Varyant barkod', 'price' => 'Varyant fiyat', 'stock' => 'Varyant stok', 'size' => 'Beden', 'color' => 'Renk'];
+	public const VARIANT_TARGETS = ['sku' => 'Varyant SKU', 'barcode' => 'Varyant barkod', 'price' => 'Varyant fiyat', 'sale_price' => 'Varyant indirimli fiyat', 'stock' => 'Varyant stok', 'size' => 'Beden', 'color' => 'Renk', 'option_name' => 'Seçenek adı (ör. Beden)', 'option_value' => 'Seçenek değeri (ör. M)'];
 
 	private const SYNONYMS = [
 		'name' => ['name', 'productname', 'title', 'urunadi', 'urunismi', 'ad', 'baslik', 'isim', 'label', 'product'],
@@ -151,6 +151,38 @@ class XhMapper
 			return substr($spec, 1);
 		}
 
+		// "a&b&c" = tüm dolu değerleri liste olarak topla (ör. Image1&Image2&Image3)
+		if (strpos($spec, '&') !== false) {
+			$all = [];
+
+			foreach (explode('&', $spec) as $key) {
+				$v = array_key_exists(trim($key), $item) ? $item[trim($key)] : null;
+
+				foreach (is_array($v) ? $v : [$v] as $x) {
+					if (!is_array($x) && $x !== null && trim((string) $x) !== '') {
+						$all[] = (string) $x;
+					}
+				}
+			}
+
+			return $all === [] ? null : $all;
+		}
+
+		// "a+b+c" = dolu değerleri " > " ile birleştir (ör. AnaKategori+Kategori+AltKategori)
+		if (strpos($spec, '+') !== false) {
+			$parts = [];
+
+			foreach (explode('+', $spec) as $key) {
+				$v = array_key_exists(trim($key), $item) ? $item[trim($key)] : null;
+
+				if (!is_array($v) && $v !== null && trim((string) $v) !== '' && !in_array(trim((string) $v), $parts, true)) {
+					$parts[] = trim((string) $v);
+				}
+			}
+
+			return $parts === [] ? null : implode(' > ', $parts);
+		}
+
 		foreach (explode('|', $spec) as $key) {
 			$key = trim($key);
 
@@ -242,8 +274,38 @@ class XhMapper
 		$sale = self::parseNumber($get('sale_price'));
 		$stockRaw = $get('stock');
 		$stock = $stockRaw === null ? null : self::parseNumber($stockRaw);
+
+		if ($stock === null && $stockRaw !== null && !is_array($stockRaw) && class_exists('XhAuto')) {
+			$stock = XhAuto::availability((string) $stockRaw); // "in stock" / "var" / "yok"
+		}
+
 		$markup = (float) ($opt['price_markup_percent'] ?? 0);
 		$add = (float) ($opt['price_add'] ?? 0);
+		$vatRaw = self::parseNumber($get('vat'));
+		$vatRate = $vatRaw !== null && $vatRaw > 0 && $vatRaw <= 1 ? $vatRaw * 100 : $vatRaw; // 0.20 → 20
+		$addVat = !empty($opt['add_vat']) ? (($vatRate !== null && $vatRate >= 0 && $vatRate <= 100) ? $vatRate : 20.0) : 0.0;
+
+		// Ürün düzeyinde fiyat/SKU yoksa (Ticimax/T-Soft gibi bilgiler seçenek kaydında) varyantlardan al
+		$vsrc = (string) ($mapping['variant_source'] ?? '');
+		$vfm = is_array($mapping['variant_fields'] ?? null) ? $mapping['variant_fields'] : [];
+		$recs = $vsrc !== '' && isset($item[$vsrc]) && is_array($item[$vsrc]) ? array_values(array_filter($item[$vsrc], 'is_array')) : [];
+
+		if ($recs !== [] && ($price === null || $price <= 0)) {
+			foreach ($recs as $rec) {
+				$vp = isset($vfm['price']) ? self::parseNumber(self::pick($rec, (string) $vfm['price'])) : null;
+
+				if ($vp !== null && $vp > 0 && ($price === null || $price <= 0 || $vp < $price)) {
+					$price = $vp;
+					$vs2 = isset($vfm['sale_price']) ? self::parseNumber(self::pick($rec, (string) $vfm['sale_price'])) : null;
+					$sale = $vs2 !== null && $vs2 > 0 && $vs2 < $vp ? $vs2 : $sale;
+				}
+			}
+		}
+
+		if ($recs !== [] && count($recs) === 1) {
+			$sku = $sku !== '' ? $sku : (isset($vfm['sku']) ? $str(self::pick($recs[0], (string) $vfm['sku']), 64) : '');
+			$barcode = $barcode !== '' ? $barcode : (isset($vfm['barcode']) ? $str(self::pick($recs[0], (string) $vfm['barcode']), 64) : '');
+		}
 
 		if (mb_strlen($name) < 3) {
 			$errors[] = 'Ürün adı eksik/çok kısa.';
@@ -261,7 +323,7 @@ class XhMapper
 			$price = $sale;
 		}
 
-		$adj = static fn(float $p): float => $p > 0 ? round($p * (1 + $markup / 100) + $add, 2) : 0.0;
+		$adj = static fn(float $p): float => $p > 0 ? round($p * (1 + $addVat / 100) * (1 + $markup / 100) + $add, 2) : 0.0;
 		$price = $adj($price);
 		$old = $adj($old);
 
@@ -316,8 +378,20 @@ class XhMapper
 				$color = $str($vv('color'), 60);
 				$o1n = $o1v = $o2n = $o2v = '';
 
+				if ($size === '' && $color === '' && isset($vf['option_value'])) {
+					$ov = $str($vv('option_value'), 60);
+					$on = isset($vf['option_name']) ? $str($vv('option_name'), 40) : '';
+
+					if ($ov !== '') {
+						$isColor = preg_match('/^(renk|color|colour)$/iu', $on) === 1;
+						$size = $isColor ? '' : $ov;
+						$color = $isColor ? $ov : '';
+						$o1n = $on !== '' && !$isColor ? $on : '';
+					}
+				}
+
 				if ($size !== '') {
-					$o1n = 'Beden';
+					$o1n = $o1n !== '' ? $o1n : 'Beden';
 					$o1v = $size;
 				}
 
@@ -332,6 +406,8 @@ class XhMapper
 				}
 
 				$vp = self::parseNumber($vv('price'));
+				$vsale = self::parseNumber($vv('sale_price'));
+				$vp = $vsale !== null && $vsale > 0 && ($vp === null || $vsale < $vp) ? $vsale : $vp;
 				$vst = self::parseNumber($vv('stock'));
 				$variants[] = [
 					'sku' => $str($vv('sku'), 64),
@@ -375,7 +451,7 @@ class XhMapper
 			'desi' => $desi !== null ? max(0, (int) round($desi)) : null,
 			'cargo_day' => ($cd = self::parseNumber($get('cargo_day'))) !== null ? max(0, (int) $cd) : null,
 			'cargo_price' => self::parseNumber($get('cargo_price')),
-			'vat' => ($vt = self::parseNumber($get('vat'))) !== null && $vt >= 0 && $vt <= 100 ? $vt : null,
+			'vat' => $vatRate !== null && $vatRate >= 0 && $vatRate <= 100 ? $vatRate : null,
 			'errors' => $errors,
 		];
 		$hashRow = $row;

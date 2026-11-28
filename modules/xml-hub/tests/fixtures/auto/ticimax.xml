@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Root><Urunler>
+<Urun><UrunKartiID>101</UrunKartiID><UrunAdi>Erkek Basic Tişört</UrunAdi><OnYazi>Pamuklu</OnYazi><Aciklama><![CDATA[<p>%100 pamuk</p>]]></Aciklama><Marka>Mavi</Marka><Kategori>Tişört</Kategori><KategoriTree>Giyim/Erkek/Tişört</KategoriTree>
+<Resimler><Resim>https://cdn.example.com/a1.jpg</Resim><Resim>https://cdn.example.com/a2.jpg</Resim></Resimler>
+<UrunSecenek><Secenek><VaryasyonID>1</VaryasyonID><StokKodu>TS-101-M</StokKodu><Barkod>8690000000011</Barkod><StokAdedi>5</StokAdedi><AlisFiyati>80</AlisFiyati><SatisFiyati>199,90</SatisFiyati><IndirimliFiyat>149,90</IndirimliFiyat><KdvOrani>10</KdvOrani><Desi>1</Desi><EkSecenekOzellik><Ozellik Tanim="Beden" Deger="M">M</Ozellik></EkSecenekOzellik></Secenek>
+<Secenek><VaryasyonID>2</VaryasyonID><StokKodu>TS-101-L</StokKodu><Barkod>8690000000012</Barkod><StokAdedi>3</StokAdedi><AlisFiyati>80</AlisFiyati><SatisFiyati>199,90</SatisFiyati><IndirimliFiyat>149,90</IndirimliFiyat><KdvOrani>10</KdvOrani><Desi>1</Desi><EkSecenekOzellik><Ozellik Tanim="Beden" Deger="L">L</Ozellik></EkSecenekOzellik></Secenek></UrunSecenek></Urun>
+<Urun><UrunKartiID>102</UrunKartiID><UrunAdi>Kablosuz Kulaklık</UrunAdi><OnYazi></OnYazi><Aciklama>Bluetooth 5.3</Aciklama><Marka>Sony</Marka><Kategori>Kulaklık</Kategori><KategoriTree>Elektronik/Ses/Kulaklık</KategoriTree>
+<Resimler><Resim>https://cdn.example.com/b1.jpg</Resim></Resimler>
+<UrunSecenek><Secenek><VaryasyonID>3</VaryasyonID><StokKodu>KL-102</StokKodu><Barkod>8690000000013</Barkod><StokAdedi>12</StokAdedi><AlisFiyati>500</AlisFiyati><SatisFiyati>1.299,00</SatisFiyati><IndirimliFiyat>0</IndirimliFiyat><KdvOrani>20</KdvOrani><Desi>2</Desi></Secenek></UrunSecenek></Urun>
+</Urunler></Root>

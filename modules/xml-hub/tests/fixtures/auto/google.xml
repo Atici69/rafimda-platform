@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<rss xmlns:g="http://base.google.com/ns/1.0" version="2.0"><channel><title>Mağaza</title><link>https://x.com</link><description>feed</description>
+<item><g:id>G1</g:id><title>Koşu Ayakkabısı Erkek</title><description>Hafif taban</description><link>https://x.com/p/1</link><g:image_link>https://x.com/i/1.jpg</g:image_link><g:additional_image_link>https://x.com/i/1b.jpg</g:additional_image_link><g:availability>in stock</g:availability><g:price>2499.00 TRY</g:price><g:sale_price>1999.00 TRY</g:sale_price><g:brand>Nike</g:brand><g:gtin>0190000000001</g:gtin><g:product_type>Ayakkabı &gt; Erkek &gt; Spor Ayakkabı</g:product_type><g:condition>new</g:condition></item>
+<item><g:id>G2</g:id><title>Yoga Matı</title><description>6 mm</description><link>https://x.com/p/2</link><g:image_link>https://x.com/i/2.jpg</g:image_link><g:availability>out of stock</g:availability><g:price>399.90 TRY</g:price><g:brand>Decathlon</g:brand><g:gtin>0190000000002</g:gtin><g:product_type>Spor &gt; Fitness &gt; Yoga</g:product_type><g:condition>new</g:condition></item>
+</channel></rss>

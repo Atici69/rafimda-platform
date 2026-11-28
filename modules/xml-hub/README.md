@@ -1,4 +1,4 @@
-# XML Hub (v0.2.0)
+# XML Hub (v0.4.0)
 
 Rafımda için bağımsız XML tedarikçi/ürün besleme modülü. Satıcılar (rafimda-vendor varsa) yalnızca kendi bağlantı ve ürünlerini yönetir; platform yöneticisi `id_vendor=0` bağlantılarla platform ürünlerini besler.
 
@@ -39,3 +39,12 @@ Kaldırma güvenlidir (veri silmez); tabloları silmek için `uninstall.destruct
 - Rota `/xml-export?t=TOKEN` (`front/export.php`, `lib/XhExport.php`, migration `003_export_feeds.sql`). Satıcı, panelde "XML dışa aktarma" sekmesinden gizli adresli besleme oluşturur (en çok 10 etkin); token yalnızca bir kez gösterilir, veritabanında SHA-256 özeti tutulur; iptal edilebilir.
 - Yalnızca o satıcıya ait, moderasyondan onaylı ve aktif ürünler; varyant, görsel, kargo ücreti (`xh_product_meta`) dahil. XMLWriter ile sayfalı akış (bellek sabit). Yanlış/iptal token → 404.
 - Testler: `tests/run_v3.php`.
+
+## v0.4.0 — Tam otomatik XML aktarımı (elle eşleştirme yok)
+- Satıcı paneli (Ürünler > Toplu yükleme ve `/xml-merkezi`) ile yönetim (XML Hub ve "XML Ürün Aktarım" ekranı) artık tek adımlıdır: **XML adresini yapıştır veya dosyayı seç → "Ürünleri Otomatik Aktar"**.
+- `lib/XhAuto.php`: ürün düğümü bulunur; alanlar ad + değer sezgileriyle eşlenir (Türkçe/İngilizce eş anlamlılar, içerme eşleşmesi, URL → görsel, "in stock"/"var"/"yok" → stok). Ticimax/T-Soft (`Urunler/Urun`, fiyat/stok seçenekte), İdeasoft (`price1`, `picture1Path`), Google Merchant (`g:` alanları, `2499.00 TRY`), tedarikçi/bayi (`Image1..n`, ana+alt kategori) biçimleri testli.
+- Kategori: birebir ad → benzerlik (yol yapraktan köke; aynı adlı kategorilerde üst dal bağlamı) → ürün adında geçen kategori → bulunamazsa **"Diğer Ürünler"** (ürün kaybolmaz). Marka: birebir/normalleştirilmiş ad → yoksa oluşturulur; markasız ürün **"Diğer"**.
+- `XhMapper::pick`: `a&b&c` (tüm değerleri topla), `a+b+c` (" > " ile birleştir). Varyantta indirimli fiyat ve ad/değer çifti (`Ozellik@Tanim` / `@Deger`) desteği; ürün fiyatı/kimliği yalnızca seçenekteyse oradan alınır.
+- Seçenekler: `auto_match` (varsayılan açık), `add_vat` (XML fiyatı KDV hariçse KDV ekle; kâr oranıyla birlikte uygulanır).
+- Cron kurulmamış olsa da: aktarım başlatıldığında ilk parça hemen işlenir, bağlantı sayfası açık kaldıkça kendini yenileyip devam eder. URL bağlantıları 6 saatte bir otomatik güncellenir (bunun için cron gerekir).
+- Testler: `tests/run_auto.php` (5 biçim, kategori/marka çözümleme, satıcı ve platform uçtan uca, hatalı girişler). Eski elle eşleştirme testleri `auto_match=0` ile korunur.

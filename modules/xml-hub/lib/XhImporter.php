@@ -64,11 +64,50 @@ class XhImporter
 		return $out;
 	}
 
+	/**
+	 * Eşleştirmeyi uygular. Otomatik eşleştirme açıksa (varsayılan) marka/kategori XhAuto ile çözülür:
+	 * birebir ad → benzerlik → ürün adında geçen kategori → "Diğer Ürünler"; bulunamayan marka oluşturulur.
+	 * $create=false (önizleme) iken veritabanına hiçbir şey yazılmaz.
+	 *
+	 * @param array<string,mixed> $raw @param array<string,mixed> $mapping @param array<string,mixed> $opt
+	 * @return array<string,mixed>
+	 */
+	public static function applyRow(array $raw, array $mapping, array $opt, bool $create): array
+	{
+		if (empty($opt['auto_match']) || !class_exists('XhAuto')) {
+			return XhMapper::apply($raw, $mapping, $opt, [self::class, 'lookup']);
+		}
+
+		$fields = is_array($mapping['fields'] ?? null) ? $mapping['fields'] : [];
+		$nameV = isset($fields['name']) ? XhMapper::pick($raw, (string) $fields['name']) : null;
+		XhAuto::$productName = is_array($nameV) ? '' : mb_substr(trim(strip_tags((string) $nameV)), 0, 200);
+
+		if ($create) {
+			$brandV = isset($fields['brand']) ? XhMapper::pick($raw, (string) $fields['brand']) : null;
+			$catV = isset($fields['category']) ? XhMapper::pick($raw, (string) $fields['category']) : null;
+
+			if ((int) ($opt['default_brand'] ?? 0) <= 0 && (is_array($brandV) || trim((string) $brandV) === '')) {
+				$opt['default_brand'] = XhAuto::fallbackId('brand');
+			}
+
+			if ((int) ($opt['default_category'] ?? 0) <= 0 && (is_array($catV) || trim((string) $catV) === '')) {
+				$g = XhAuto::guessCategory(XhAuto::$productName);
+				$opt['default_category'] = $g > 0 ? $g : XhAuto::fallbackId('category');
+			}
+		}
+
+		$lookup = static fn(string $kind, string $text): int => XhAuto::resolve($kind, $text, $create);
+		$row = XhMapper::apply($raw, $mapping, $opt, $lookup);
+		XhAuto::$productName = '';
+
+		return $row;
+	}
+
 	/** Önizleme: yazmadan, ürünün ne olacağını hesaplar. @return array<string,mixed> */
 	public static function preview(array $conn, array $raw): array
 	{
 		$opt = XhRepo::options($conn);
-		$row = XhMapper::apply($raw, XhRepo::mapping($conn), $opt, [self::class, 'lookup']);
+		$row = self::applyRow($raw, XhRepo::mapping($conn), $opt, false);
 		$idVendor = (int) $conn['id_vendor'];
 		$existing = $row['errors'] === [] ? self::resolveExisting($conn, $row) : 0;
 		$row['action'] = $row['errors'] !== [] ? 'error' : ($existing > 0 ? 'update' : 'create');
@@ -102,7 +141,7 @@ class XhImporter
 		$idVendor = (int) $conn['id_vendor'];
 		$kind = (string) $run['kind'];
 		$opt = XhRepo::options($conn);
-		$row = XhMapper::apply($raw, XhRepo::mapping($conn), $opt, [self::class, 'lookup']);
+		$row = self::applyRow($raw, XhRepo::mapping($conn), $opt, true);
 		$key = (string) $row['key'];
 
 		if ($key === '') {
