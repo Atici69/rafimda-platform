@@ -54,6 +54,8 @@
 	<a href="https://frisay.com/" target="_blank" rel="noopener">FriSay E-Commerce</a>
 	<span class="text-muted"> · {$fshopName|escape} v{$fshopVersion|escape}</span>
 </p>
+<!-- Password-strength scripts expect this shared output target. -->
+<div id="password_strength" class="password-strength" aria-live="polite"></div>
 <script src="{$adminJsDir|default:''}popper.min.js"></script>
 <script src="{$adminJsDir|default:''}bootstrap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
