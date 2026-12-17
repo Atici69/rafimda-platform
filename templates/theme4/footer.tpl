@@ -9,6 +9,8 @@
 {include file='./plugin/auth-modal.tpl'}
 {if $hooks.footer}{$hooks.footer nofilter}{/if}
 {/if}
+<!-- Password-strength scripts expect this shared output target. -->
+<div id="password_strength" class="password-strength" aria-live="polite"></div>
 <script type="text/javascript" src="{($js_dir|cat:'jquery-3.2.1.min.js')|asset_url}"></script>
 <script type="text/javascript" src="{($js_dir|cat:'bootstrap.bundle.min.js')|asset_url}"></script>
 <script type="text/javascript" src="{($js_dir|cat:'style.js')|asset_url}"></script>
