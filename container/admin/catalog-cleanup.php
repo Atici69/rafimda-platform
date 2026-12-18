@@ -13,6 +13,16 @@ $countRows = static function (string $sql, array $params = []): int {
     return (int) $value;
 };
 
+Lang::ensureSchema();
+
+$hasTable = static function (string $table): bool {
+    $rows = DB::execute('SHOW TABLES LIKE ?', [$table]);
+    if (!is_array($rows)) {
+        throw new RuntimeException('Veritabanı tablo kontrolü başarısız: ' . $table);
+    }
+    return count($rows) > 0;
+};
+
 $rootId = Category::getRootId();
 $counts = [
     'products' => $countRows('SELECT COUNT(*) FROM products'),
@@ -54,15 +64,26 @@ if (Tools::isSubmit('cleanupCatalog')) {
                         throw new RuntimeException('Ürün-kategori bağlantıları temizlenemedi.');
                     }
 
+                    // Clear known catalog references that Product::deleteById does not own.
+                    foreach (['favorites' => 'id_product', 'product_logs' => 'id_product', 'marketplace_questions' => 'id_product'] as $table => $column) {
+                        if ($hasTable($table) && DB::execute('DELETE FROM `' . $table . '` WHERE `' . $column . '` = ?', [$id]) === false) {
+                            throw new RuntimeException($table . ' tablosundaki ürün bağlantıları temizlenemedi.');
+                        }
+                    }
+
                     if ($countRows('SELECT COUNT(*) FROM products WHERE id_product = ?', [$id]) !== 0
-                        || $countRows('SELECT COUNT(*) FROM product_category WHERE id_product = ?', [$id]) !== 0) {
-                        throw new RuntimeException('Ürün #' . $id . ' kayıtları tamamen kaldırılamadı.');
+                        || $countRows('SELECT COUNT(*) FROM product_category WHERE id_product = ?', [$id]) !== 0
+                        || $countRows('SELECT COUNT(*) FROM images WHERE id_product = ?', [$id]) !== 0
+                        || $countRows('SELECT COUNT(*) FROM product_lang WHERE id_product = ?', [$id]) !== 0) {
+                        throw new RuntimeException('Ürün #' . $id . ' kayıtları veya görsel/çeviri bağlantıları tamamen kaldırılamadı.');
                     }
                     $deleted++;
                 }
 
                 if ($countRows('SELECT COUNT(*) FROM products') !== 0
-                    || $countRows('SELECT COUNT(*) FROM product_category') !== 0) {
+                    || $countRows('SELECT COUNT(*) FROM product_category') !== 0
+                    || $countRows('SELECT COUNT(*) FROM images') !== 0
+                    || $countRows('SELECT COUNT(*) FROM product_lang') !== 0) {
                     throw new RuntimeException('Ürün veya ürün-kategori kayıtları kaldı; sonuç doğrulanamadı.');
                 }
                 $sonuc = $deleted . ' ürün, ürün görselleri, varyasyonları, seçenekleri ve ürün-kategori bağlantıları silindi.';
