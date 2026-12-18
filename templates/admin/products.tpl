@@ -83,7 +83,11 @@
 	</div>
 </div>
 <div class="admin-panel mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-	<div>
+	<div class="d-flex align-items-center flex-wrap gap-2">
+		<form method="post" class="m-0" onsubmit="return confirm('DİKKAT! Sitedeki TÜM ürünler ve ürüne bağlı görseller/varyantlar kalıcı olarak silinecek. Markalar, kategoriler, müşteriler ve siparişler korunacak. Devam etmek istiyor musunuz?');">
+			<input type="hidden" name="deleteAllProductsToken" value="{$adminToken|escape}">
+			<button type="submit" name="deleteAllProducts" value="1" class="btn btn-sm btn-danger">Tüm Ürünleri Sil</button>
+		</form>
 		<a href="{$adminUrl}product" class="btn btn-sm btn-primary">
 			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-plus-icon lucide-circle-plus"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
 			{'New Product'|adminT}
