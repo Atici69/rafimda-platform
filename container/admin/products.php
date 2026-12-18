@@ -4,6 +4,69 @@
 	}
 	$sonuc = '';
 	$sonucType = 'success';
+
+	// Admin-only: permanently remove every product while preserving orders,
+	// customers, brands, categories, settings and admin accounts.
+	if (Tools::isSubmit('deleteAllProducts'))
+	{
+		$submittedToken = (string) Tools::getValue('deleteAllProductsToken');
+		if (!hash_equals((string) $adminToken, $submittedToken)) {
+			$sonuc = 'Güvenlik doğrulaması başarısız. Hiçbir ürün silinmedi.';
+			$sonucType = 'danger';
+		} else {
+			try {
+				$productRows = DB::execute('SELECT id_product FROM products ORDER BY id_product DESC');
+				if (!is_array($productRows)) {
+					throw new RuntimeException('Ürün listesi alınamadı; işlem durduruldu.');
+				}
+
+				$hasTable = static function (string $table): bool {
+					$rows = DB::execute('SHOW TABLES LIKE ?', [$table]);
+					if (!is_array($rows)) {
+						throw new RuntimeException('Tablo kontrolü başarısız: ' . $table);
+					}
+					return count($rows) > 0;
+				};
+
+				$deleted = 0;
+				foreach ($productRows as $productRow) {
+					$id = (int) ($productRow['id_product'] ?? 0);
+					if ($id < 1) {
+						continue;
+					}
+					$result = Product::deleteById($id);
+					if (empty($result['success'])) {
+						throw new RuntimeException('Ürün #' . $id . ' silinemedi: ' . (string) ($result['message'] ?? 'Bilinmeyen hata'));
+					}
+
+					// Remove only product-owned catalog links and metadata.
+					foreach (['product_category' => 'id_product', 'favorites' => 'id_product', 'product_logs' => 'id_product', 'marketplace_questions' => 'id_product', 'marketplace_logs' => 'id_product'] as $table => $column) {
+						if (($table === 'product_category' || $hasTable($table))
+							&& DB::execute('DELETE FROM `' . $table . '` WHERE `' . $column . '` = ?', [$id]) === false) {
+							throw new RuntimeException($table . ' tablosundaki ürün bağlantıları temizlenemedi.');
+						}
+					}
+
+					$remaining = DB::getValue('SELECT COUNT(*) FROM products WHERE id_product = ?', [$id]);
+					if ($remaining === false || (int) $remaining !== 0) {
+						throw new RuntimeException('Ürün #' . $id . ' kaydı kaldı; işlem doğrulanamadı.');
+					}
+					$deleted++;
+				}
+
+				$remainingProducts = DB::getValue('SELECT COUNT(*) FROM products');
+				$remainingLinks = DB::getValue('SELECT COUNT(*) FROM product_category');
+				if ($remainingProducts === false || $remainingLinks === false || (int) $remainingProducts !== 0 || (int) $remainingLinks !== 0) {
+					throw new RuntimeException('Ürün veya kategori bağlantısı kaldı; temizleme doğrulanamadı.');
+				}
+				$sonuc = $deleted . ' ürün ve ürüne bağlı görsel, varyant, seçenek ve katalog bağlantıları silindi. Markalar, kategoriler, müşteriler ve siparişler korundu.';
+			} catch (Throwable $e) {
+				$sonuc = $e->getMessage();
+				$sonucType = 'danger';
+			}
+		}
+	}
+
 	if (Tools::isSubmit('deleteProduct'))
 	{
 		$formToken = md5(Tools::getValue('deleteProduct'));
