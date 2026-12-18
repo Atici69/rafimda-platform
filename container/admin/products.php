@@ -20,6 +20,14 @@
 					throw new RuntimeException('Ürün listesi alınamadı; işlem durduruldu.');
 				}
 
+				$hasTable = static function (string $table): bool {
+					$rows = DB::execute('SHOW TABLES LIKE ?', [$table]);
+					if (!is_array($rows)) {
+						throw new RuntimeException('Tablo kontrolü başarısız: ' . $table);
+					}
+					return count($rows) > 0;
+				};
+
 				$deleted = 0;
 				foreach ($productRows as $productRow) {
 					$id = (int) ($productRow['id_product'] ?? 0);
@@ -33,7 +41,8 @@
 
 					// Remove only product-owned catalog links and metadata.
 					foreach (['product_category' => 'id_product', 'favorites' => 'id_product', 'product_logs' => 'id_product', 'marketplace_questions' => 'id_product', 'marketplace_logs' => 'id_product'] as $table => $column) {
-						if (DB::execute('DELETE FROM `' . $table . '` WHERE `' . $column . '` = ?', [$id]) === false) {
+						if (($table === 'product_category' || $hasTable($table))
+							&& DB::execute('DELETE FROM `' . $table . '` WHERE `' . $column . '` = ?', [$id]) === false) {
 							throw new RuntimeException($table . ' tablosundaki ürün bağlantıları temizlenemedi.');
 						}
 					}
