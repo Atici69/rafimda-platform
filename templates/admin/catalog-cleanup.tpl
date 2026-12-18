@@ -3,7 +3,7 @@
 {/if}
 <div class="admin-panel mb-3 p-3">
   <h5 class="mb-2">Demo kataloğunu temizle</h5>
-  <p class="text-muted mb-0">Bu işlemler kalıcıdır. Ürünler silinirken ürün görselleri ve Product sınıfının yönettiği varyasyon/seçenek kayıtları da temizlenir. Marka ve kategori silme işlemleri, bağlı ürün varsa katalog bozulmasın diye durdurulur. Ana kategori, tema, yönetici hesabı, siparişler ve site ayarları korunur.</p>
+  <p class="text-muted mb-0">Bu işlemler kalıcıdır. Ürünler silinirken ürün görselleri ve Product sınıfının yönettiği varyasyon/seçenek kayıtları da temizlenir. Marka ve kategori silme işlemleri, bağlı ürün varsa katalog bozulmasın diye durdurulur. Tam demo temizliğinde siparişler ve müşteriler de silinir; ana kategori, yönetici hesabı, tema, modüller ve site ayarları korunur.</p>
 </div>
 <div class="admin-panel mb-3 p-3 border border-danger">
   <h4 class="text-danger mb-2">Tüm Demo Kataloğunu Tek Tuşla Sil</h4>
