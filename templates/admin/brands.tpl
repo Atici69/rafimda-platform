@@ -23,6 +23,7 @@
 		<button type="submit" class="compact-filter-submit">{'Filter'|adminT}</button>
 		<a href="{$adminUrl}brands" class="compact-filter-clear">{'Clear'|adminT}</a>
 		<span class="compact-filter-spacer"></span>
+		<a href="{$adminUrl}catalog-cleanup" class="btn btn-outline-danger compact-filter-add">Demo Temizliği</a>
 		<a href="{$adminUrl}brand" class="btn btn-primary compact-filter-add">{'+ New brand'|adminT}</a>
 	</form>
 </div>
