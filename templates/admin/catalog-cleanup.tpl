@@ -7,9 +7,9 @@
 </div>
 <div class="admin-panel mb-3 p-3 border border-danger">
   <h4 class="text-danger mb-2">Tüm Demo Kataloğunu Tek Tuşla Sil</h4>
-  <p class="text-muted">Ürünler, ürün görselleri/varyasyonları, markalar, kategoriler ve katalog bağlantıları tek işlemde temizlenir. Sistemin zorunlu ana kategorisi korunur. Siparişler, müşteriler, yönetici hesabı, tema ve site ayarları etkilenmez.</p>
+  <p class="text-muted">Ürünler, ürün görselleri/varyasyonları, markalar, kategoriler ve katalog bağlantıları tek işlemde temizlenir. Sistemin zorunlu ana kategorisi korunur. Siparişler, müşteriler, demo mesajları ve ilişkili demo kayıtları da silinir. Yönetici hesabı, tema, modüller ve site ayarları korunur.</p>
   <form method="post"><input type="hidden" name="token" value="{$adminToken|escape}">
-    <button type="submit" name="cleanupCatalog" value="all" class="btn btn-danger btn-lg js-admin-confirm" data-confirm-title="Tüm demo kataloğu tamamen silinsin mi?" data-confirm-message="Bütün ürünler, markalar, kategoriler ve ilişkili katalog kayıtları kalıcı olarak silinecek. Siparişler ve site ayarları korunacak. Devam etmek istiyor musunuz?">TÜM DEMO KATALOĞUNU SİL</button>
+    <button type="submit" name="cleanupCatalog" value="all" class="btn btn-danger btn-lg js-admin-confirm" data-confirm-title="Tüm demo kataloğu tamamen silinsin mi?" data-confirm-message="Demo ürünleri, görselleri, markalar, kategoriler, siparişler, müşteriler, adresler, mesajlar ve ilişkili demo kayıtları kalıcı olarak silinecek. Yönetici hesabı, tema, modüller ve site ayarları korunacak. Devam etmek istiyor musunuz?">TÜM DEMO KATALOĞUNU SİL</button>
   </form>
 </div>
 <div class="row g-3">
