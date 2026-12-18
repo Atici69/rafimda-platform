@@ -29,7 +29,7 @@ if (Tools::isSubmit('cleanupCatalog')) {
         $sonucType = 'danger';
     } else {
         try {
-            if ($action === 'products') {
+            if ($action === 'products' || $action === 'all') {
                 $ids = DB::execute('SELECT id_product FROM products ORDER BY id_product DESC');
                 if (!is_array($ids)) {
                     throw new RuntimeException('Ürün listesi okunamadı; silme yapılmadı.');
@@ -66,6 +66,41 @@ if (Tools::isSubmit('cleanupCatalog')) {
                     throw new RuntimeException('Ürün veya ürün-kategori kayıtları kaldı; sonuç doğrulanamadı.');
                 }
                 $sonuc = $deleted . ' ürün, ürün görselleri, varyasyonları, seçenekleri ve ürün-kategori bağlantıları silindi.';
+
+                if ($action === 'all') {
+                    // Once products are gone, clear all brand records and translations.
+                    if ($countRows('SELECT COUNT(*) FROM products WHERE id_brand > 0') !== 0) {
+                        throw new RuntimeException('Markalara bağlı ürün kaldı; marka temizliği durduruldu.');
+                    }
+                    if (DB::execute('DELETE FROM brand_lang') === false
+                        || DB::execute('DELETE FROM brands') === false
+                        || $countRows('SELECT COUNT(*) FROM brands') !== 0
+                        || $countRows('SELECT COUNT(*) FROM brand_lang') !== 0) {
+                        throw new RuntimeException('Marka kayıtları tamamen temizlenemedi.');
+                    }
+
+                    // Preserve the mandatory root category; remove all other categories.
+                    if ($rootId < 1) {
+                        throw new RuntimeException('Ana kategori bulunamadı; kategori temizliği durduruldu.');
+                    }
+                    $categoryRows = DB::execute(
+                        'SELECT id_category FROM categories WHERE id_category <> ?',
+                        [$rootId]
+                    );
+                    if (!is_array($categoryRows)) {
+                        throw new RuntimeException('Kategori listesi okunamadı; kategori temizliği durduruldu.');
+                    }
+                    if (DB::execute('DELETE FROM category_lang WHERE id_category <> ?', [$rootId]) === false
+                        || DB::execute('DELETE FROM categories WHERE id_category <> ?', [$rootId]) === false
+                        || $countRows('SELECT COUNT(*) FROM categories WHERE id_category <> ?', [$rootId]) !== 0
+                        || $countRows('SELECT COUNT(*) FROM category_lang WHERE id_category <> ?', [$rootId]) !== 0) {
+                        throw new RuntimeException('Kategori kayıtları tamamen temizlenemedi.');
+                    }
+                    foreach ($categoryRows as $categoryRow) {
+                        Category::deleteImage((int) ($categoryRow['id_category'] ?? 0));
+                    }
+                    $sonuc .= ' Tüm markalar ve kategoriler de silindi; ana kategori korundu.';
+                }
             } elseif ($action === 'brands') {
                 $used = $countRows('SELECT COUNT(*) FROM products WHERE id_brand > 0');
                 if ($used > 0) {
