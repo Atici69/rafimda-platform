@@ -84,6 +84,7 @@
 </div>
 <div class="admin-panel mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
 	<div>
+		<a href="{$adminUrl}catalog-cleanup" class="btn btn-sm btn-outline-danger">Demo Kataloğunu Temizle</a>
 		<a href="{$adminUrl}product" class="btn btn-sm btn-primary">
 			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-plus-icon lucide-circle-plus"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
 			{'New Product'|adminT}
