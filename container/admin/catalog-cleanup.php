@@ -121,6 +121,32 @@ if (Tools::isSubmit('cleanupCatalog')) {
                         Category::deleteImage((int) ($categoryRow['id_category'] ?? 0));
                     }
                     $sonuc .= ' Tüm markalar ve kategoriler de silindi; ana kategori korundu.';
+
+                    // This is a demo-site reset: remove transactional/demo customer data too.
+                    // Keep configuration tables (customer_groups, payment/cargo settings),
+                    // admin accounts, modules, theme files and shop settings untouched.
+                    $demoTables = [
+                        'order_detail',
+                        'orders',
+                        'marketplace_orders',
+                        'contact_messages',
+                        'user_notifications',
+                        'user_addresses',
+                        'favorites',
+                        'coupons',
+                        'users',
+                    ];
+                    foreach ($demoTables as $table) {
+                        if ($hasTable($table) && DB::execute('DELETE FROM `' . $table . '`') === false) {
+                            throw new RuntimeException($table . ' tablosundaki demo kayıtları silinemedi.');
+                        }
+                    }
+                    foreach (['order_detail', 'orders', 'marketplace_orders', 'users'] as $table) {
+                        if ($hasTable($table) && $countRows('SELECT COUNT(*) FROM `' . $table . '`') !== 0) {
+                            throw new RuntimeException($table . ' tablosunda demo kayıtları kaldı; temizleme doğrulanamadı.');
+                        }
+                    }
+                    $sonuc .= ' Demo siparişler, sipariş kalemleri, pazar yeri siparişleri, müşteri hesapları, adresler, bildirimler, favoriler, mesajlar ve kuponlar da silindi.';
                 }
             } elseif ($action === 'brands') {
                 $used = $countRows('SELECT COUNT(*) FROM products WHERE id_brand > 0');
